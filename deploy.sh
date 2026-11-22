@@ -26,6 +26,11 @@ echo "📥 Installing dependencies..."
 pip install --upgrade pip setuptools wheel
 pip install -r requirements.txt
 
+# Stop a production deployment if the Django security checklist is not satisfied.
+if [ "$ENVIRONMENT" = "production" ]; then
+    python manage.py check --deploy --fail-level WARNING
+fi
+
 # Step 3: Collect static files
 echo "📦 Collecting static files..."
 python manage.py collectstatic --noinput --clear
@@ -33,6 +38,9 @@ python manage.py collectstatic --noinput --clear
 # Step 4: Run migrations
 echo "🔄 Running migrations..."
 python manage.py migrate --noinput
+
+# Apply the configured analytics retention period on every deployment.
+python manage.py purge_site_visits --days "${SITE_VISIT_RETENTION_DAYS:-90}"
 
 # Step 5: Restart application
 if command -v systemctl >/dev/null 2>&1 && systemctl is-enabled kinoushstore.service >/dev/null 2>&1; then

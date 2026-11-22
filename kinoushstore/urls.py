@@ -24,7 +24,7 @@ urlpatterns = [
     path("admin/2fa/setup/", setup_totp, name="admin_2fa_setup"),
     path("admin/2fa/verifier/", verify_totp, name="admin_2fa_verify"),
     path("admin/2fa/codes-secours/", recovery_codes, name="admin_2fa_recovery_codes"),
-    path("admin/traffic/", views.admin_traffic_dashboard, name="admin_traffic_dashboard"),
+    path("admin/traffic/", views.admin_ga4_dashboard, name="admin_traffic_dashboard"),
     path("admin/", admin.site.urls),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
     path("favicon.ico", RedirectView.as_view(url=static_url("img/favicon.ico"), permanent=True)),

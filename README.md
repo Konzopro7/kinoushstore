@@ -88,7 +88,7 @@ bash deploy.sh
 
 ## Technologies
 
-- Django 5.2.8
+- Django 5.2.19
 - Python 3.12+
 - PostgreSQL/MySQL (recommended) or SQLite (dev)
 - Stripe for payments

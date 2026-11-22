@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 import logging
 
@@ -25,6 +25,7 @@ from django.conf import settings
 
 
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Q
 from django.db.models.functions import TruncDate
@@ -76,6 +77,7 @@ from django.http import JsonResponse
 
 from .models import Product, ProductVariant, Category, Order, OrderItem, NewsletterSubscriber, SiteVisit
 from .services import authorize_order, create_order_from_cart, mark_order_paid, remember_order
+from .admin_2fa import admin_2fa_required
 
 
 
@@ -86,6 +88,17 @@ from .services import authorize_order, create_order_from_cart, mark_order_paid, 
 from django.views.decorators.http import require_POST
 
 logger = logging.getLogger(__name__)
+
+
+def _safe_next_url(request, value, fallback):
+    """Return a local redirect destination and reject untrusted external URLs."""
+    if value and url_has_allowed_host_and_scheme(
+        url=value,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return value
+    return fallback
 
 
 def _parse_shipping_fee(value):
@@ -1931,6 +1944,74 @@ def admin_traffic_dashboard(request):
     })
 
 
+@admin_2fa_required
+def admin_ga4_dashboard(request):
+    """Interactive GA4-style ecommerce dashboard using first-party visit data."""
+    try:
+        days = int(request.GET.get("period", 30))
+    except (TypeError, ValueError):
+        days = 30
+    days = days if days in (7, 30, 90) else 30
+
+    now = timezone.now()
+    start_day = (now - timedelta(days=days - 1)).date()
+    start_at = timezone.make_aware(
+        datetime.combine(start_day, time.min), timezone.get_current_timezone()
+    )
+    visits = SiteVisit.objects.filter(created_at__gte=start_at)
+    unique_visitors = (
+        visits.exclude(ip_address__isnull=True).exclude(ip_address="")
+        .values("ip_address").distinct().count()
+    )
+    orders = Order.objects.filter(created_at__gte=start_at)
+    paid_orders = list(orders.filter(paid=True).prefetch_related("items"))
+    revenue = sum((order.total for order in paid_orders), Decimal("0.00"))
+    conversion_rate = (len(paid_orders) / unique_visitors * 100) if unique_visitors else 0
+
+    visit_rows = (
+        visits.annotate(day=TruncDate("created_at")).values("day")
+        .annotate(count=Count("id")).order_by("day")
+    )
+    order_rows = (
+        orders.annotate(day=TruncDate("created_at")).values("day")
+        .annotate(count=Count("id")).order_by("day")
+    )
+    visit_map = {row["day"]: row["count"] for row in visit_rows}
+    order_map = {row["day"]: row["count"] for row in order_rows}
+    daily = [
+        {
+            "day": start_day + timedelta(days=index),
+            "visits": visit_map.get(start_day + timedelta(days=index), 0),
+            "orders": order_map.get(start_day + timedelta(days=index), 0),
+        }
+        for index in range(days)
+    ]
+    chart_data = {
+        "labels": [row["day"].strftime("%d %b") for row in daily],
+        "visits": [row["visits"] for row in daily],
+        "orders": [row["orders"] for row in daily],
+    }
+    top_pages = visits.values("path").annotate(count=Count("id")).order_by("-count")[:8]
+    top_sources = (
+        visits.exclude(referrer="").values("referrer").annotate(count=Count("id"))
+        .order_by("-count")[:8]
+    )
+    recent_visits = visits.select_related("user")[:12]
+    return render(request, "admin/traffic_dashboard.html", {
+        "period": days,
+        "period_start": start_day,
+        "visit_count": visits.count(),
+        "unique_visitors": unique_visitors,
+        "paid_order_count": len(paid_orders),
+        "revenue": revenue.quantize(Decimal("0.01")),
+        "conversion_rate": round(conversion_rate, 2),
+        "top_pages": top_pages,
+        "top_sources": top_sources,
+        "recent_visits": recent_visits,
+        "chart_data": chart_data,
+    })
+
+
 # STRIPE
 
 
@@ -3069,7 +3150,7 @@ def create_payment_intent(request, reference):
 
 
 
-    except Exception as e:
+    except stripe.error.StripeError:
 
 
 
@@ -3077,7 +3158,17 @@ def create_payment_intent(request, reference):
 
 
 
-        return JsonResponse({"error": str(e)}, status=400)
+        logger.exception("Stripe payment intent request failed for order %s", order.reference)
+        return JsonResponse(
+            {"error": "Le service de paiement est temporairement indisponible."},
+            status=502,
+        )
+    except Exception:
+        logger.exception("Unexpected payment intent error for order %s", order.reference)
+        return JsonResponse(
+            {"error": "Une erreur technique est survenue. Veuillez réessayer."},
+            status=500,
+        )
 
 
 
@@ -3379,7 +3470,7 @@ def add_to_cart(request, product_id):
     request.session.modified = True
     label = f"{product.title} — {selected_variant.name}" if selected_variant else product.title
     messages.success(request, f"{label} a été ajouté au panier.")
-    return redirect(request.POST.get("next") or "shop:cart_detail")
+    return redirect(_safe_next_url(request, request.POST.get("next"), "shop:cart_detail"))
 
 
 @require_POST

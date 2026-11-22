@@ -164,6 +164,8 @@ touch tmp/restart.txt  # For Passenger
 - [ ] `DJANGO_DEBUG=false` in production
 - [ ] `ALLOWED_HOSTS` set correctly
 - [ ] `CSRF_TRUSTED_ORIGINS` includes your domain
+- [ ] In GitHub Actions, add `HOSTINGER_SSH_KNOWN_HOSTS`: the verified output of `ssh-keyscan -p <port> <host>` obtained from Hostinger. Never use an unverified value from the deployment runner.
+- [ ] Schedule `python manage.py purge_site_visits --days 90` daily if deployments are infrequent.
 - [ ] HTTPS/SSL certificate installed
 - [ ] `SECURE_SSL_REDIRECT=true`
 - [ ] Database credentials secured

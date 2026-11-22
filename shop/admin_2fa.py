@@ -6,6 +6,7 @@ import io
 import secrets
 import struct
 import time
+from functools import wraps
 from datetime import timedelta
 from urllib.parse import quote
 
@@ -19,6 +20,8 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.models import User
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
+from django.contrib.auth.views import redirect_to_login
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
@@ -88,6 +91,16 @@ def admin_has_permission(request):
         and request.user.is_staff
         and request.session.get(VERIFIED_SESSION_KEY) == request.user.pk
     )
+
+
+def admin_2fa_required(view):
+    """Require a staff account whose current session completed TOTP verification."""
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        if not admin_has_permission(request):
+            return redirect_to_login(request.get_full_path(), reverse("admin:login"))
+        return view(request, *args, **kwargs)
+    return wrapped
 
 
 def _attempt(username, request):

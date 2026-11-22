@@ -123,6 +123,11 @@ class Order(models.Model):
     shipped_at = models.DateTimeField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["created_at"], name="shop_order_created_82bff6_idx"),
+        ]
+
     def __str__(self):
         return self.reference or f"Commande #{self.id}"
 

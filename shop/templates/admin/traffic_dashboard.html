@@ -1,143 +1,30 @@
 {% extends "admin/base_site.html" %}
-
-{% block title %}Traffic dashboard{% endblock %}
-
+{% block title %}Tableau GA4 | {{ site_header }}{% endblock %}
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .ga4-dashboard{--ink:#251b17;--muted:#75675f;--line:#e9ded7;--cream:#faf6f3;--brown:#825641;--wine:#570301;max-width:1280px;margin:0 auto;color:var(--ink)}
+  .ga4-hero{background:linear-gradient(120deg,#2d1d17,#825641);border-radius:18px;color:#fff;padding:28px 30px;margin:20px 0}.ga4-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.75}.ga4-hero h1{margin:7px 0;font-size:28px}.ga4-hero p{margin:0;opacity:.86}.ga4-periods{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.ga4-periods a{border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;color:var(--ink);font-weight:600}.ga4-periods a.active{background:var(--brown);border-color:var(--brown);color:#fff}
+  .ga4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.ga4-card,.ga4-panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px rgba(80,50,35,.05)}.ga4-card{padding:18px}.ga4-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.ga4-value{font-size:30px;font-weight:750;margin-top:7px}.ga4-note{color:var(--muted);font-size:12px;margin-top:4px}.ga4-layout{display:grid;grid-template-columns:1.5fr .9fr;gap:14px;margin-top:14px}.ga4-panel{padding:20px}.ga4-panel h2{font-size:16px;margin:0 0 4px}.ga4-panel p{color:var(--muted);font-size:13px;margin:0 0 16px}.ga4-chart{height:275px;position:relative}.ga4-chart canvas{height:100%;width:100%}.ga4-legend{display:flex;gap:16px;font-size:12px;color:var(--muted)}.ga4-dot{display:inline-block;width:9px;height:9px;border-radius:999px;margin-right:5px}.ga4-table{width:100%;border-collapse:collapse}.ga4-table th,.ga4-table td{border-bottom:1px solid var(--line);padding:10px 0;text-align:left;font-size:13px}.ga4-table th{color:var(--muted);font-size:11px;letter-spacing:.05em;text-transform:uppercase}.ga4-table td:last-child,.ga4-table th:last-child{text-align:right}.ga4-path{max-width:290px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ga4-badge{background:#f4ece8;border-radius:999px;color:var(--brown);font-weight:700;padding:4px 8px}.ga4-tooltip{position:absolute;pointer-events:none;background:#251b17;border-radius:8px;color:#fff;font-size:12px;padding:8px 10px;transform:translate(-50%,-110%);display:none;white-space:nowrap}@media(max-width:900px){.ga4-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ga4-layout{grid-template-columns:1fr}}@media(max-width:560px){.ga4-grid{grid-template-columns:1fr}.ga4-hero{padding:22px}.ga4-chart{height:230px}}
+</style>
+{% endblock %}
 {% block content %}
-  <h1>Traffic dashboard</h1>
-
-  <div class="module" style="padding: 16px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
-      <div class="module" style="padding: 12px;">
-        <h2 style="margin-top: 0;">Total visits</h2>
-        <p style="font-size: 24px; margin: 0;">{{ total_visits }}</p>
-        <p class="quiet" style="margin: 4px 0 0;">All time</p>
-      </div>
-      <div class="module" style="padding: 12px;">
-        <h2 style="margin-top: 0;">Visits (7d)</h2>
-        <p style="font-size: 24px; margin: 0;">{{ visits_7d }}</p>
-        <p class="quiet" style="margin: 4px 0 0;">Last 7 days</p>
-      </div>
-      <div class="module" style="padding: 12px;">
-        <h2 style="margin-top: 0;">Visits (30d)</h2>
-        <p style="font-size: 24px; margin: 0;">{{ visits_30d }}</p>
-        <p class="quiet" style="margin: 4px 0 0;">Last 30 days</p>
-      </div>
-      <div class="module" style="padding: 12px;">
-        <h2 style="margin-top: 0;">Unique (30d)</h2>
-        <p style="font-size: 24px; margin: 0;">{{ unique_30d }}</p>
-        <p class="quiet" style="margin: 4px 0 0;">Distinct IPs</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="module" style="padding: 16px;">
-    <h2>Daily traffic (14 days)</h2>
-    <table class="adminlist">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Visits</th>
-          <th style="width: 50%;">Trend</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in daily %}
-          <tr>
-            <td>{{ row.day|date:"Y-m-d" }}</td>
-            <td>{{ row.count }}</td>
-            <td>
-              <div style="background: #eee; height: 8px; border-radius: 4px; overflow: hidden;">
-                <div style="background: #417690; height: 8px; width: {{ row.pct }}%;"></div>
-              </div>
-            </td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="3">No traffic yet.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  <div class="module" style="padding: 16px;">
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px;">
-      <div class="module" style="padding: 12px;">
-        <h2 style="margin-top: 0;">Top pages (30d)</h2>
-        <table class="adminlist">
-          <thead>
-            <tr>
-              <th>Path</th>
-              <th>Visits</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in top_pages %}
-              <tr>
-                <td>{{ row.path }}</td>
-                <td>{{ row.count }}</td>
-              </tr>
-            {% empty %}
-              <tr>
-                <td colspan="2">No data.</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <div class="module" style="padding: 12px;">
-        <h2 style="margin-top: 0;">Top referrers (30d)</h2>
-        <table class="adminlist">
-          <thead>
-            <tr>
-              <th>Referrer</th>
-              <th>Visits</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for row in top_referrers %}
-              <tr>
-                <td style="word-break: break-all;">{{ row.referrer }}</td>
-                <td>{{ row.count }}</td>
-              </tr>
-            {% empty %}
-              <tr>
-                <td colspan="2">No data.</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <div class="module" style="padding: 16px;">
-    <h2>Recent visits</h2>
-    <table class="adminlist">
-      <thead>
-        <tr>
-          <th>Time</th>
-          <th>Path</th>
-          <th>Status</th>
-          <th>IP</th>
-          <th>User</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for visit in recent_visits %}
-          <tr>
-            <td>{{ visit.created_at|date:"Y-m-d H:i" }}</td>
-            <td>{{ visit.path }}</td>
-            <td>{{ visit.status_code }}</td>
-            <td>{{ visit.ip_address }}</td>
-            <td>{% if visit.user %}{{ visit.user.username }}{% else %}-{% endif %}</td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="5">No visits yet.</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+<div class="ga4-dashboard">
+  <section class="ga4-hero"><div class="ga4-kicker">Analyse e-commerce</div><h1>Tableau de bord GA4</h1><p>Données de trafic first-party · {{ period_start|date:"d M Y" }} à aujourd’hui</p></section>
+  <nav class="ga4-periods" aria-label="Période d’analyse"><a href="?period=7" {% if period == 7 %}class="active"{% endif %}>7 jours</a><a href="?period=30" {% if period == 30 %}class="active"{% endif %}>30 jours</a><a href="?period=90" {% if period == 90 %}class="active"{% endif %}>90 jours</a></nav>
+  <section class="ga4-grid" aria-label="Indicateurs clés">
+    <article class="ga4-card"><div class="ga4-label">Sessions</div><div class="ga4-value">{{ visit_count }}</div><div class="ga4-note">visites enregistrées</div></article>
+    <article class="ga4-card"><div class="ga4-label">Visiteurs uniques</div><div class="ga4-value">{{ unique_visitors }}</div><div class="ga4-note">adresses distinctes</div></article>
+    <article class="ga4-card"><div class="ga4-label">Commandes payées</div><div class="ga4-value">{{ paid_order_count }}</div><div class="ga4-note">sur la période</div></article>
+    <article class="ga4-card"><div class="ga4-label">Chiffre d’affaires</div><div class="ga4-value">{{ revenue }} $</div><div class="ga4-note">conversion {{ conversion_rate }} %</div></article>
+  </section>
+  <section class="ga4-layout"><article class="ga4-panel"><h2>Trafic et commandes</h2><p>Survolez la courbe pour consulter une journée.</p><div class="ga4-legend"><span><i class="ga4-dot" style="background:#825641"></i>Visites</span><span><i class="ga4-dot" style="background:#f7a3b1"></i>Commandes</span></div><div class="ga4-chart"><canvas id="ga4-chart" aria-label="Évolution du trafic et des commandes"></canvas><div id="ga4-tooltip" class="ga4-tooltip"></div></div></article>
+  <article class="ga4-panel"><h2>Pages les plus visitées</h2><p>Les parcours qui attirent le plus l’attention.</p><table class="ga4-table"><thead><tr><th>Page</th><th>Visites</th></tr></thead><tbody>{% for row in top_pages %}<tr><td class="ga4-path" title="{{ row.path }}">{{ row.path }}</td><td><span class="ga4-badge">{{ row.count }}</span></td></tr>{% empty %}<tr><td colspan="2">Aucune donnée disponible.</td></tr>{% endfor %}</tbody></table></article></section>
+  <section class="ga4-layout"><article class="ga4-panel"><h2>Sources d’acquisition</h2><p>Sites qui dirigent des visiteurs vers Kinoush Store.</p><table class="ga4-table"><thead><tr><th>Source</th><th>Visites</th></tr></thead><tbody>{% for row in top_sources %}<tr><td class="ga4-path" title="{{ row.referrer }}">{{ row.referrer }}</td><td><span class="ga4-badge">{{ row.count }}</span></td></tr>{% empty %}<tr><td colspan="2">Aucune source externe pour cette période.</td></tr>{% endfor %}</tbody></table></article>
+  <article class="ga4-panel"><h2>Dernières visites</h2><p>Flux récent des visiteurs du site.</p><table class="ga4-table"><thead><tr><th>Page</th><th>Heure</th></tr></thead><tbody>{% for visit in recent_visits %}<tr><td class="ga4-path">{{ visit.path }}</td><td>{{ visit.created_at|date:"d M H:i" }}</td></tr>{% empty %}<tr><td colspan="2">Aucune visite disponible.</td></tr>{% endfor %}</tbody></table></article></section>
+</div>
+{{ chart_data|json_script:"ga4-chart-data" }}
+<script>
+(() => {const data=JSON.parse(document.getElementById('ga4-chart-data').textContent), canvas=document.getElementById('ga4-chart'), tip=document.getElementById('ga4-tooltip'), ctx=canvas.getContext('2d');let points=[];function draw(){const rect=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1,w=rect.width,h=rect.height;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const p={l:36,r:12,t:16,b:31},max=Math.max(...data.visits,...data.orders,1),step=(w-p.l-p.r)/Math.max(data.labels.length-1,1);ctx.strokeStyle='#eee3dd';ctx.lineWidth=1;for(let i=0;i<4;i++){const y=p.t+(h-p.t-p.b)*i/3;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke()}function line(values,color){ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();points=values.map((v,i)=>({x:p.l+i*step,y:h-p.b-(v/max)*(h-p.t-p.b)}));points.forEach((a,i)=>i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y));ctx.stroke()}line(data.visits,'#825641');line(data.orders,'#f7a3b1');ctx.fillStyle='#75675f';ctx.font='11px sans-serif';[0,Math.floor((data.labels.length-1)/2),data.labels.length-1].forEach(i=>ctx.fillText(data.labels[i],p.l+i*step-12,h-8));}canvas.addEventListener('mousemove',e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,index=Math.max(0,Math.min(data.labels.length-1,Math.round((x-36)/((r.width-48)/Math.max(data.labels.length-1,1))))),pt=points[index];if(!pt)return;tip.style.display='block';tip.style.left=pt.x+'px';tip.style.top=pt.y+'px';tip.textContent=data.labels[index]+' · '+data.visits[index]+' visites · '+data.orders[index]+' commandes'});canvas.addEventListener('mouseleave',()=>tip.style.display='none');new ResizeObserver(draw).observe(canvas);draw()})();
+</script>
 {% endblock %}

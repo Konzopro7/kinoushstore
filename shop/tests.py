@@ -1,38 +1,40 @@
-from decimal import Decimal
-from unittest.mock import patch
-
-from django.test import TestCase, override_settings
+from decimal import Decimal
+from datetime import timedelta
+from unittest.mock import patch
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.contrib.auth.models import User
 from django.core import mail
-
-from .models import Category, Order, OrderItem, Product, ProductVariant
-
+from django.core.management import call_command
+from django.utils import timezone
+from .models import Category, Order, OrderItem, Product, ProductVariant, SiteVisit
+from .middleware import SiteVisitMiddleware
 class CartTests(TestCase):
-    def setUp(self):
-        self.category = Category.objects.create(name="Cat")
-        self.product = Product.objects.create(
-            category=self.category,
-            title="Produit",
+    def setUp(self):
+        self.category = Category.objects.create(name="Cat")
+        self.product = Product.objects.create(
+            category=self.category,
+            title="Produit",
             price=Decimal("12.34"),
             stock=10,
-        )
-
-    def test_add_to_cart_invalid_quantity_defaults_to_one(self):
-        url = reverse("shop:add_to_cart", args=[self.product.id])
-        self.client.post(url, {"quantity": "abc"})
-        session = self.client.session
-        self.assertIn(str(self.product.id), session.get("cart", {}))
-        self.assertEqual(session["cart"][str(self.product.id)]["quantity"], 1)
-
-    def test_remove_from_cart_requires_post(self):
-        url = reverse("shop:remove_from_cart", args=[self.product.id])
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, 405)
-
-        self.client.post(reverse("shop:add_to_cart", args=[self.product.id]), {"quantity": 1})
-        response = self.client.post(url)
-        self.assertEqual(response.status_code, 302)
+        )
+
+    def test_add_to_cart_invalid_quantity_defaults_to_one(self):
+        url = reverse("shop:add_to_cart", args=[self.product.id])
+        self.client.post(url, {"quantity": "abc"})
+        session = self.client.session
+        self.assertIn(str(self.product.id), session.get("cart", {}))
+        self.assertEqual(session["cart"][str(self.product.id)]["quantity"], 1)
+
+    def test_remove_from_cart_requires_post(self):
+        url = reverse("shop:remove_from_cart", args=[self.product.id])
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 405)
+
+        self.client.post(reverse("shop:add_to_cart", args=[self.product.id]), {"quantity": 1})
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 302)
         self.assertNotIn(str(self.product.id), self.client.session.get("cart", {}))
 
     def test_variant_is_stored_as_a_distinct_cart_line(self):
@@ -55,34 +57,40 @@ class CartTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Panier vide")
         self.assertEqual(self.client.session["cart"], {})
-
-
-class StripeTests(TestCase):
-    def setUp(self):
-        self.category = Category.objects.create(name="Cat")
-        self.product = Product.objects.create(
-            category=self.category,
-            title="Produit",
+
+    def test_add_to_cart_rejects_external_redirects(self):
+        response = self.client.post(
+            reverse("shop:add_to_cart", args=[self.product.id]),
+            {"quantity": 1, "next": "https://untrusted.example/phishing"},
+        )
+        self.assertRedirects(response, reverse("shop:cart_detail"))
+
+class StripeTests(TestCase):
+    def setUp(self):
+        self.category = Category.objects.create(name="Cat")
+        self.product = Product.objects.create(
+            category=self.category,
+            title="Produit",
             price=Decimal("10.00"),
             stock=10,
-        )
-        self.order = Order.objects.create(email="client@test.com", status=Order.STATUS_PENDING)
-        OrderItem.objects.create(order=self.order, product=self.product, price=Decimal("10.00"), quantity=2)
-
-    @patch("shop.views.stripe.PaymentIntent.create")
+        )
+        self.order = Order.objects.create(email="client@test.com", status=Order.STATUS_PENDING)
+        OrderItem.objects.create(order=self.order, product=self.product, price=Decimal("10.00"), quantity=2)
+
+    @patch("shop.views.stripe.PaymentIntent.create")
     def test_create_payment_intent(self, mock_create):
-        mock_create.return_value = type(
-            "Intent",
-            (),
-            {"id": "pi_test", "client_secret": "secret_test"},
-        )()
+        mock_create.return_value = type(
+            "Intent",
+            (),
+            {"id": "pi_test", "client_secret": "secret_test"},
+        )()
         url = reverse("shop:create_payment_intent", args=[self.order.reference])
 
         session = self.client.session
         session["order_references"] = [self.order.reference]
         session.save()
-        response = self.client.post(url)
-        self.assertEqual(response.status_code, 200)
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json().get("clientSecret"), "secret_test")
 
     @override_settings(
@@ -100,28 +108,36 @@ class StripeTests(TestCase):
             reverse("shop:create_payment_intent", args=[self.order.reference])
         )
         self.assertEqual(response.status_code, 503)
-
-    @override_settings(STRIPE_WEBHOOK_SECRET="whsec_test", STRIPE_SECRET_KEY="sk_test")
-    @patch("shop.views.stripe.Webhook.construct_event")
-    def test_stripe_webhook_marks_order_paid(self, mock_construct):
-        mock_construct.return_value = {
-            "type": "payment_intent.succeeded",
-            "data": {
-                "object": {
-                    "id": "pi_test",
-                    "metadata": {"order_reference": self.order.reference},
-                }
-            },
-        }
-        response = self.client.post(
-            reverse("shop:stripe_webhook"),
-            data="{}",
-            content_type="application/json",
-            HTTP_STRIPE_SIGNATURE="sig_test",
-        )
-        self.assertEqual(response.status_code, 200)
-        self.order.refresh_from_db()
-        self.assertTrue(self.order.paid)
+
+    @patch("shop.views.stripe.PaymentIntent.create", side_effect=RuntimeError("internal secret"))
+    def test_payment_errors_do_not_expose_internal_details(self, mock_create):
+        session = self.client.session
+        session["order_references"] = [self.order.reference]
+        session.save()
+        response = self.client.post(reverse("shop:create_payment_intent", args=[self.order.reference]))
+        self.assertEqual(response.status_code, 500)
+        self.assertNotIn("internal secret", response.content.decode())
+    @override_settings(STRIPE_WEBHOOK_SECRET="whsec_test", STRIPE_SECRET_KEY="sk_test")
+    @patch("shop.views.stripe.Webhook.construct_event")
+    def test_stripe_webhook_marks_order_paid(self, mock_construct):
+        mock_construct.return_value = {
+            "type": "payment_intent.succeeded",
+            "data": {
+                "object": {
+                    "id": "pi_test",
+                    "metadata": {"order_reference": self.order.reference},
+                }
+            },
+        }
+        response = self.client.post(
+            reverse("shop:stripe_webhook"),
+            data="{}",
+            content_type="application/json",
+            HTTP_STRIPE_SIGNATURE="sig_test",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.order.refresh_from_db()
+        self.assertTrue(self.order.paid)
         self.assertEqual(self.order.status, Order.STATUS_PAID)
 
     def test_webhook_is_idempotent_for_stock(self):
@@ -140,7 +156,6 @@ class StripeTests(TestCase):
             )
         self.product.refresh_from_db()
         self.assertEqual(self.product.stock, 8)
-
 
 class CheckoutSecurityTests(TestCase):
     def setUp(self):
@@ -176,6 +191,14 @@ class CheckoutSecurityTests(TestCase):
         response = self.client.get(reverse("shop:payment_page", args=[order.reference]))
         self.assertEqual(response.status_code, 404)
 
+class AnalyticsPrivacyTests(TestCase):
+    def test_visit_data_is_anonymized_and_expired_records_are_purged(self):
+        self.assertEqual(SiteVisitMiddleware._sanitize_referrer("https://example.com/path?email=a@b.com"), "https://example.com/path")
+
+        visit = SiteVisit.objects.create(path="/", ip_address="203.0.113.0")
+        SiteVisit.objects.filter(pk=visit.pk).update(created_at=timezone.now() - timedelta(days=91))
+        call_command("purge_site_visits", "--days", "90")
+        self.assertFalse(SiteVisit.objects.filter(pk=visit.pk).exists())
 
 class AdminTwoFactorTests(TestCase):
     def setUp(self):
@@ -204,7 +227,6 @@ class AdminTwoFactorTests(TestCase):
     def test_public_customer_login_routes_are_not_exposed(self):
         self.assertEqual(self.client.get("/connexion/").status_code, 404)
         self.assertEqual(self.client.get("/inscription/").status_code, 404)
-
 
 @override_settings(
     EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
@@ -243,4 +265,3 @@ class ContactTests(TestCase):
         })
         self.assertRedirects(response, reverse("shop:contact"))
         self.assertEqual(mail.outbox, [])
-

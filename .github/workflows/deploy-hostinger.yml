@@ -7,9 +7,33 @@ on:
       - main
 
 jobs:
+  test:
+    name: Test application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate Django project
+        run: |
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py test shop --verbosity 1
+
   deploy:
     name: Deploy to Hostinger via SSH
     runs-on: ubuntu-latest
+    needs: test
 
     steps:
       - name: Checkout repository
@@ -21,17 +45,28 @@ jobs:
           HOSTINGER_SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
           HOSTINGER_SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
           HOSTINGER_PROJECT_PATH: ${{ secrets.HOSTINGER_PROJECT_PATH }}
+          HOSTINGER_SSH_KNOWN_HOSTS: ${{ secrets.HOSTINGER_SSH_KNOWN_HOSTS }}
         run: |
           set -e
           test -n "$HOSTINGER_SSH_USER" || { echo "HOSTINGER_SSH_USER is missing"; exit 1; }
           test -n "$HOSTINGER_SSH_HOST" || { echo "HOSTINGER_SSH_HOST is missing"; exit 1; }
           test -n "$HOSTINGER_SSH_PORT" || { echo "HOSTINGER_SSH_PORT is missing"; exit 1; }
           test -n "$HOSTINGER_PROJECT_PATH" || { echo "HOSTINGER_PROJECT_PATH is missing"; exit 1; }
+          test -n "$HOSTINGER_SSH_KNOWN_HOSTS" || { echo "HOSTINGER_SSH_KNOWN_HOSTS is missing"; exit 1; }
 
       - name: Set up SSH agent
         uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
+
+      - name: Trust the verified Hostinger host key
+        env:
+          HOSTINGER_SSH_KNOWN_HOSTS: ${{ secrets.HOSTINGER_SSH_KNOWN_HOSTS }}
+        run: |
+          set -e
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$HOSTINGER_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
 
       - name: Deploy to Hostinger server
         env:
@@ -44,7 +79,8 @@ jobs:
           echo "Deploying to Hostinger server $HOSTINGER_SSH_HOST"
           printf -v remote_path '%q' "$HOSTINGER_PROJECT_PATH"
           ssh -4 -o BatchMode=yes -o ConnectTimeout=20 -o ConnectionAttempts=5 \
-            -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=no \
+            -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
             -p "$HOSTINGER_SSH_PORT" \
             "$HOSTINGER_SSH_USER@$HOSTINGER_SSH_HOST" \
             "cd $remote_path && git fetch origin main && git checkout main && git reset --hard origin/main && git clean -fd && bash deploy.sh production"
