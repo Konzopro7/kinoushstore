@@ -27,7 +27,7 @@ urlpatterns = [
     path("admin/traffic/", views.admin_ga4_dashboard, name="admin_traffic_dashboard"),
     path("admin/", admin.site.urls),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
-    path("favicon.ico", RedirectView.as_view(url=static_url("img/favicon.ico"), permanent=True)),
+    path("favicon.ico", RedirectView.as_view(url=static_url("img/favicon-brand.svg"), permanent=False)),
     path("robots.txt", TemplateView.as_view(template_name="robots.txt", content_type="text/plain")),
     path("<str:key>.txt", views.indexnow_key, name="indexnow_key"),
     path("", include("shop.urls")),
