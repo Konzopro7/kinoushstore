@@ -10,6 +10,10 @@ jobs:
   test:
     name: Test application
     runs-on: ubuntu-latest
+    env:
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: "ci-only-not-a-production-secret-kinoushstore-2026"
+      DJANGO_ALLOWED_HOSTS: "testserver,localhost"
 
     steps:
       - name: Checkout repository
