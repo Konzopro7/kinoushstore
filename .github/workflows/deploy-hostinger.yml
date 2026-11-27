@@ -14,6 +14,9 @@ jobs:
       DJANGO_DEBUG: "true"
       DJANGO_SECRET_KEY: "ci-only-not-a-production-secret-kinoushstore-2026"
       DJANGO_ALLOWED_HOSTS: "testserver,localhost"
+      STRIPE_PUBLISHABLE_KEY: "pk_test_ci"
+      STRIPE_SECRET_KEY: "sk_test_ci"
+      STRIPE_WEBHOOK_SECRET: "whsec_test_ci"
 
     steps:
       - name: Checkout repository
