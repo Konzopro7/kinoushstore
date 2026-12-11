@@ -124,6 +124,11 @@ def _menu_categories():
     )
 
 
+def _public_products():
+    """Hide legacy test listings even if an archived order prevents deletion."""
+    return Product.objects.exclude(title__istartswith="test").exclude(slug__istartswith="test")
+
+
 def _parse_shipping_fee(value):
     try:
         fee = Decimal(str(value))
@@ -227,7 +232,7 @@ def home(request):
 
 def product_list(request, gender=None):
 
-    products = Product.objects.annotate(
+    products = _public_products().annotate(
         review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
         review_count=Count("reviews", filter=Q(reviews__is_approved=True)),
     )
@@ -348,7 +353,7 @@ def category_detail(request, slug):
 
 
 
-    products = category.products.annotate(
+    products = category.products.exclude(title__istartswith="test").exclude(slug__istartswith="test").annotate(
         review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
         review_count=Count("reviews", filter=Q(reviews__is_approved=True)),
     )
@@ -432,7 +437,7 @@ def product_detail(request, slug):
 
 
     product = get_object_or_404(
-        Product.objects.select_related("category")
+        _public_products().select_related("category")
         .prefetch_related("variants", "media_items")
         .annotate(
             review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
@@ -450,7 +455,7 @@ def product_detail(request, slug):
     categories = _menu_categories()
     variants = [variant for variant in product.variants.all() if variant.is_active]
     related_products = (
-        Product.objects.select_related("category")
+        _public_products().select_related("category")
         .annotate(
             review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
             review_count=Count("reviews", filter=Q(reviews__is_approved=True)),

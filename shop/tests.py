@@ -159,6 +159,15 @@ class CatalogSeedTests(TestCase):
         self.assertEqual(product.title, "Collection Henné YKH Signature")
         self.assertEqual(product.category.slug, "accessoires")
 
+    def test_legacy_test_products_are_hidden_from_the_public_storefront(self):
+        category = Category.objects.get(slug="accessoires")
+        test_product = Product.objects.create(
+            category=category, title="test4", price=Decimal("32.00"), stock=1
+        )
+        response = self.client.get(reverse("shop:product_list"))
+        self.assertNotContains(response, "test4")
+        self.assertEqual(self.client.get(test_product.get_absolute_url()).status_code, 404)
+
 
 class StripeTests(TestCase):
     def setUp(self):
