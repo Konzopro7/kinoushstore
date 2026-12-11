@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}Politique de cookies — Kinoush Store{% endblock %}
+{% block meta_description %}Comprenez les cookies et technologies nécessaires utilisés par Kinoush Store.{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-4xl rounded-[2rem] bg-white p-7 shadow-glow sm:p-12">
+  <p class="text-xs font-bold uppercase tracking-[.32em] text-accent">Transparence</p>
+  <h1 class="mt-4 font-display text-4xl font-semibold text-slate-900 sm:text-5xl">Politique de cookies</h1>
+  <p class="mt-5 text-sm text-slate-500">Dernière mise à jour : 11 décembre 2026</p>
+
+  <div class="legal-copy mt-10 space-y-9 text-slate-700">
+    <section><h2>1. Ce que sont les cookies</h2><p>Les cookies sont de petits fichiers enregistrés par votre navigateur. Ils permettent à un site de mémoriser certaines informations utiles à votre navigation. D’autres technologies de stockage local peuvent aussi remplir une fonction similaire.</p></section>
+    <section><h2>2. Cookies actuellement utilisés</h2><p>Kinoush Store utilise uniquement des technologies nécessaires au fonctionnement, à la sécurité et à vos préférences de navigation. Aucun cookie publicitaire ou de ciblage marketing n’est activé par la boutique à ce jour.</p>
+      <div class="mt-5 overflow-x-auto rounded-2xl border border-stone-200"><table class="min-w-full text-left text-sm"><thead class="bg-[#f7f1ed] text-slate-900"><tr><th class="p-4">Technologie</th><th class="p-4">Rôle</th><th class="p-4">Durée indicative</th></tr></thead><tbody><tr class="border-t border-stone-200"><td class="p-4 font-medium">sessionid</td><td class="p-4">Maintient votre session et votre panier lorsque nécessaire.</td><td class="p-4">Session du navigateur</td></tr><tr class="border-t border-stone-200"><td class="p-4 font-medium">csrftoken</td><td class="p-4">Protège les formulaires contre les requêtes frauduleuses.</td><td class="p-4">Jusqu’à un an</td></tr><tr class="border-t border-stone-200"><td class="p-4 font-medium">django_language</td><td class="p-4">Retient la langue choisie pour la boutique.</td><td class="p-4">Jusqu’à un an</td></tr><tr class="border-t border-stone-200"><td class="p-4 font-medium">kinoush_cookie_notice</td><td class="p-4">Enregistre localement que l’information cookies a été affichée.</td><td class="p-4">Jusqu’à suppression par vous</td></tr></tbody></table></div>
+    </section>
+    <section><h2>3. Paiement sécurisé</h2><p>Lorsque vous choisissez de payer en ligne, Stripe peut utiliser ses propres cookies ou technologies nécessaires à la prévention de la fraude et au traitement sécurisé du paiement. Ces traitements sont encadrés par la politique du prestataire de paiement.</p></section>
+    <section><h2>4. Gérer vos préférences</h2><p>Vous pouvez supprimer ou bloquer les cookies dans les réglages de votre navigateur. Le blocage de certains cookies nécessaires peut toutefois empêcher le panier, le paiement, la sécurité des formulaires ou le choix de langue de fonctionner correctement.</p></section>
+    <section><h2>5. Évolutions</h2><p>Si Kinoush Store ajoute à l’avenir des outils d’analyse, de publicité ou d’autres cookies non essentiels, cette page et le mécanisme de choix seront mis à jour avant leur activation, conformément aux exigences applicables.</p></section>
+    <section><h2>6. Questions</h2><p>Pour une question relative aux cookies ou à vos renseignements, consultez notre <a href="{% url 'shop:privacy' %}">politique de confidentialité</a> ou utilisez notre <a href="{% url 'shop:contact' %}">page de contact</a>.</p></section>
+  </div>
+</article>
+{% endblock %}

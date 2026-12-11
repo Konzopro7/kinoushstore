@@ -3308,6 +3308,18 @@ def faq(request):
     return render(request, "shop/faq.html")
 
 
+def terms(request):
+    return render(request, "shop/terms.html")
+
+
+def privacy(request):
+    return render(request, "shop/privacy.html")
+
+
+def cookie_policy(request):
+    return render(request, "shop/cookie_policy.html")
+
+
 def seo_checklist(request):
 
 

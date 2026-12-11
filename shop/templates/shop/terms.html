@@ -1,0 +1,23 @@
+{% extends "core/base.html" %}
+{% block title %}Conditions d’utilisation et de vente — Kinoush Store{% endblock %}
+{% block meta_description %}Consultez les conditions d’utilisation et de vente de Kinoush Store.{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-4xl rounded-[2rem] bg-white p-7 shadow-glow sm:p-12">
+  <p class="text-xs font-bold uppercase tracking-[.32em] text-accent">Informations légales</p>
+  <h1 class="mt-4 font-display text-4xl font-semibold text-slate-900 sm:text-5xl">Conditions d’utilisation et de vente</h1>
+  <p class="mt-5 text-sm text-slate-500">Dernière mise à jour : 11 décembre 2026</p>
+
+  <div class="legal-copy mt-10 space-y-9 text-slate-700">
+    <section><h2>1. Objet</h2><p>Les présentes conditions encadrent l’accès au site Kinoush Store, la consultation de ses contenus et les commandes effectuées sur la boutique. En utilisant le site ou en passant commande, vous acceptez ces conditions.</p></section>
+    <section><h2>2. Produits et disponibilité</h2><p>Nous présentons nos produits avec le plus grand soin. Les visuels, couleurs et dimensions peuvent toutefois varier légèrement selon les écrans ou les séries. Une commande reste soumise à la disponibilité réelle des produits. Si un article n’est plus disponible, nous vous en informerons dès que possible.</p></section>
+    <section><h2>3. Prix et commande</h2><p>Les prix affichés sont indiqués en dollars canadiens, sauf mention contraire. Les frais applicables, notamment de livraison et les taxes lorsqu’elles s’appliquent, sont présentés avant la validation finale de la commande. Une commande est confirmée après réception de la confirmation correspondante.</p></section>
+    <section><h2>4. Paiement</h2><p>Les paiements en ligne sont traités par notre prestataire de paiement sécurisé Stripe. Kinoush Store ne conserve pas les numéros complets de cartes de paiement. Nous pouvons suspendre ou annuler une commande lorsqu’une transaction ne peut pas être autorisée ou vérifiée.</p></section>
+    <section><h2>5. Livraison, annulation et retours</h2><p>Les modalités de livraison sont précisées lors de la commande. Si vous souhaitez modifier, annuler ou retourner une commande, contactez-nous rapidement avec votre numéro de commande : nous vous indiquerons les options applicables à votre situation. Les droits prévus par les lois applicables restent inchangés.</p></section>
+    <section><h2>6. Utilisation du site</h2><p>Vous vous engagez à utiliser le site de façon légale, respectueuse et sans perturber son fonctionnement. Il est interdit de tenter d’accéder sans autorisation à nos systèmes, de transmettre du contenu malveillant ou d’utiliser les contenus du site à des fins commerciales sans accord écrit.</p></section>
+    <section><h2>7. Propriété intellectuelle</h2><p>La marque Kinoush Store, le logo, les textes, photographies, vidéos, éléments graphiques et la structure du site sont protégés. Toute reproduction, diffusion ou adaptation sans autorisation préalable est interdite, sauf dans les limites permises par la loi.</p></section>
+    <section><h2>8. Modifications et droit applicable</h2><p>Nous pouvons mettre à jour ces conditions afin de refléter l’évolution de nos services ou des obligations applicables. La version affichée sur cette page est celle qui s’applique. Les présentes sont interprétées conformément aux lois applicables au Québec et au Canada, selon le cas.</p></section>
+    <section><h2>9. Nous joindre</h2><p>Pour toute question sur ces conditions ou une commande, utilisez notre <a href="{% url 'shop:contact' %}">page de contact</a>.</p></section>
+  </div>
+  <p class="mt-10 rounded-2xl bg-[#f7f1ed] p-5 text-sm leading-6 text-slate-600">Ce texte constitue une information générale pour la boutique et devrait être validé par un professionnel du droit avant tout lancement commercial ou changement important de l’activité.</p>
+</article>
+{% endblock %}

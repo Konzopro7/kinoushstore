@@ -104,9 +104,22 @@
         <a href="{% url 'shop:product_list' %}" class="transition hover:text-white">Boutique</a>
         <a href="{% url 'shop:contact' %}" class="transition hover:text-white">Contact</a>
         <a href="{% url 'shop:faq' %}" class="transition hover:text-white">FAQ</a>
+        <a href="{% url 'shop:terms' %}" class="transition hover:text-white">Conditions</a>
+        <a href="{% url 'shop:privacy' %}" class="transition hover:text-white">Confidentialité</a>
+        <a href="{% url 'shop:cookie_policy' %}" class="transition hover:text-white">Cookies</a>
       </div>
     </div>
   </footer>
+  <section id="cookie-notice" class="cookie-notice" role="dialog" aria-label="Information sur les cookies" aria-live="polite" hidden>
+    <div>
+      <p class="font-semibold text-white">Vos préférences, en toute transparence</p>
+      <p class="mt-1 text-sm leading-6 text-stone-200">Nous utilisons les cookies strictement nécessaires au fonctionnement, à la sécurité et au choix de votre langue. Consultez notre politique pour en savoir plus.</p>
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center gap-3">
+      <a href="{% url 'shop:cookie_policy' %}" class="text-sm font-semibold text-[#f5d8c5] underline underline-offset-4">En savoir plus</a>
+      <button type="button" id="cookie-notice-close" class="rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-900 transition hover:bg-[#f5d8c5]">Compris</button>
+    </div>
+  </section>
   <script>
     const toggle = document.getElementById('menu-toggle');
     const mobileMenu = document.getElementById('mobile-menu');
@@ -116,6 +129,21 @@
       toggle.setAttribute('aria-expanded', String(isOpen));
       toggle.setAttribute('aria-label', isOpen ? toggle.dataset.closeLabel : toggle.dataset.openLabel);
     });
+
+    const cookieNotice = document.getElementById('cookie-notice');
+    const cookieNoticeClose = document.getElementById('cookie-notice-close');
+    try {
+      if (localStorage.getItem('kinoush_cookie_notice') !== 'acknowledged') {
+        cookieNotice?.removeAttribute('hidden');
+      }
+      cookieNoticeClose?.addEventListener('click', () => {
+        localStorage.setItem('kinoush_cookie_notice', 'acknowledged');
+        cookieNotice?.setAttribute('hidden', '');
+      });
+    } catch (error) {
+      cookieNotice?.removeAttribute('hidden');
+      cookieNoticeClose?.addEventListener('click', () => cookieNotice?.setAttribute('hidden', ''));
+    }
   </script>
   {% block body_scripts %}{% endblock %}
 </body>

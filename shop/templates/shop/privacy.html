@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% block title %}Politique de confidentialité — Kinoush Store{% endblock %}
+{% block meta_description %}Découvrez comment Kinoush Store traite et protège vos renseignements personnels.{% endblock %}
+{% block content %}
+<article class="mx-auto max-w-4xl rounded-[2rem] bg-white p-7 shadow-glow sm:p-12">
+  <p class="text-xs font-bold uppercase tracking-[.32em] text-accent">Vos données</p>
+  <h1 class="mt-4 font-display text-4xl font-semibold text-slate-900 sm:text-5xl">Politique de confidentialité</h1>
+  <p class="mt-5 text-sm text-slate-500">Dernière mise à jour : 11 décembre 2026</p>
+
+  <div class="legal-copy mt-10 space-y-9 text-slate-700">
+    <section><h2>1. Notre engagement</h2><p>Kinoush Store traite vos renseignements personnels avec soin, uniquement pour offrir la boutique, traiter vos demandes et améliorer la sécurité de nos services. Nous ne vendons pas vos renseignements personnels.</p></section>
+    <section><h2>2. Renseignements recueillis</h2><p>Selon votre interaction avec la boutique, nous pouvons recueillir vos nom, adresse courriel, numéro de téléphone, adresse de livraison, informations liées à votre commande et messages envoyés par le formulaire de contact. Pour l’infolettre, nous recueillons votre adresse courriel avec votre consentement.</p><p>Nous pouvons aussi traiter des informations techniques limitées, telles que les pages consultées, la date de visite, un référent sans paramètres sensibles, un identifiant IP anonymisé et un navigateur raccourci. Elles servent à la sécurité et à la compréhension générale de l’utilisation du site.</p></section>
+    <section><h2>3. Pourquoi nous les utilisons</h2><p>Ces renseignements servent à préparer et livrer votre commande, communiquer avec vous, traiter un paiement, répondre à votre demande, prévenir les abus, respecter nos obligations et améliorer le fonctionnement de la boutique. Les communications marketing ne sont envoyées qu’avec votre accord; vous pouvez vous désinscrire en tout temps.</p></section>
+    <section><h2>4. Paiement et fournisseurs</h2><p>Les paiements sont traités par Stripe, qui agit comme prestataire de paiement sécurisé. Nous partageons également les renseignements strictement nécessaires avec nos fournisseurs d’hébergement, de livraison et de services techniques lorsque cela est utile à l’exécution de votre commande ou au fonctionnement du site. Ces fournisseurs ne reçoivent que les informations nécessaires à leur rôle.</p></section>
+    <section><h2>5. Conservation et sécurité</h2><p>Nous conservons les renseignements seulement pour la durée nécessaire aux finalités décrites, aux obligations légales et à la gestion des commandes. Les données techniques de visite sont conservées pendant une période limitée, actuellement 90 jours. Des mesures administratives et techniques raisonnables sont utilisées pour réduire les risques d’accès, d’utilisation ou de divulgation non autorisés.</p></section>
+    <section><h2>6. Vos choix et vos droits</h2><p>Vous pouvez demander l’accès à vos renseignements personnels, leur correction ou retirer votre consentement pour les communications promotionnelles, sous réserve des obligations légales applicables. Pour exercer ces droits ou poser une question, communiquez avec nous au moyen de notre <a href="{% url 'shop:contact' %}">page de contact</a>.</p></section>
+    <section><h2>7. Modifications</h2><p>Cette politique peut être mise à jour lorsque nos pratiques ou les exigences applicables évoluent. La date de mise à jour au haut de cette page vous permet de repérer la version en vigueur.</p></section>
+  </div>
+  <p class="mt-10 rounded-2xl bg-[#f7f1ed] p-5 text-sm leading-6 text-slate-600">Cette politique est une base d’information générale. Elle devrait être révisée par un professionnel compétent au regard de votre activité, de vos fournisseurs et des lois qui vous sont applicables.</p>
+</article>
+{% endblock %}

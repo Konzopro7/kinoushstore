@@ -304,6 +304,20 @@ class AnalyticsPrivacyTests(TestCase):
         call_command("purge_site_visits", "--days", "90")
         self.assertFalse(SiteVisit.objects.filter(pk=visit.pk).exists())
 
+
+class LegalPagesTests(TestCase):
+    def test_legal_pages_are_available_and_linked_from_the_footer(self):
+        for route_name in ("terms", "privacy", "cookie_policy"):
+            response = self.client.get(reverse(f"shop:{route_name}"))
+            self.assertEqual(response.status_code, 200)
+
+        response = self.client.get(reverse("shop:home"))
+        self.assertContains(response, reverse("shop:terms"))
+        self.assertContains(response, reverse("shop:privacy"))
+        self.assertContains(response, reverse("shop:cookie_policy"))
+        self.assertContains(response, 'id="cookie-notice"')
+
+
 class AdminTwoFactorTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_superuser("admin", "admin@example.com", "Admin!Password938")
