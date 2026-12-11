@@ -134,6 +134,19 @@ class CatalogSeedTests(TestCase):
         self.assertContains(response, "/static/img/catalog/kaftan-azur-main.jpeg")
         self.assertContains(response, "/static/img/catalog/look-kaftan-azur-1.mp4")
 
+    def test_robe_collection_is_grouped_under_womens_category(self):
+        robe_slugs = {
+            "kaftan-azur-majestueux",
+            "kaftan-lime-eclat",
+            "ensemble-zebra-signature",
+            "ensemble-bordeaux-fleur",
+            "ensemble-sable-noir",
+        }
+        products = Product.objects.filter(slug__in=robe_slugs)
+        self.assertEqual(products.count(), len(robe_slugs))
+        self.assertEqual(set(products.values_list("category__slug", flat=True)), {"robes-femme"})
+        self.assertEqual(set(products.values_list("gender", flat=True)), {"femme"})
+
 
 class StripeTests(TestCase):
     def setUp(self):
