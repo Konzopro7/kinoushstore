@@ -31,7 +31,7 @@ input,textarea,select { border-color:rgba(130,86,65,.25)!important; }
 .site-header { background:rgba(239,233,228,.9)!important; border-color:rgba(130,86,65,.18)!important; }
 .site-header a { color:var(--ink)!important; }
 .brand-lockup { color:var(--brown)!important; min-width:max-content; }
-.brand-logo { display:block; height:7.25rem; width:auto; }
+.brand-logo { display:block; height:6.25rem; width:auto; }
 .nav-link { color:var(--ink)!important; font-size:.76rem; letter-spacing:.2em; padding:.75rem 0; position:relative; text-transform:uppercase; transition:color .25s ease; }
 .nav-link::after { background:var(--brown); border-radius:99px; bottom:.35rem; content:""; height:2px; left:0; position:absolute; transform:scaleX(0); transform-origin:left; transition:transform .25s ease; width:100%; }
 .nav-link:hover,.nav-link.is-active { color:var(--brown)!important; }
@@ -72,4 +72,4 @@ button:hover,a.button-link:hover { transform:translateY(-2px); }
 .cta-button:hover { box-shadow:0 17px 30px rgba(87,3,1,.26); transform:translateY(-3px); }
 @keyframes kinoush-rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
-@media (max-width:767px) { .brand-logo { height:5.8rem; } .brand-name { font-size:1.45rem; } .brand-mark { height:2.7rem; width:2.7rem; font-size:1.85rem; } }
+@media (max-width:767px) { .brand-logo { height:4.75rem; } .brand-name { font-size:1.45rem; } .brand-mark { height:2.7rem; width:2.7rem; font-size:1.85rem; } }
