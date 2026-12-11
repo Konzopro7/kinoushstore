@@ -28,7 +28,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import IntegrityError
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg, Case, Count, IntegerField, Q, Value, When
 from django.db.models.functions import TruncDate
 
 
@@ -111,6 +111,19 @@ def _safe_next_url(request, value, fallback):
     return fallback
 
 
+def _menu_categories():
+    """Return the only categories exposed in the public storefront, in menu order."""
+    return Category.objects.filter(slug__in=("hommes", "femmes", "parfums", "accessoires")).order_by(
+        Case(
+            When(slug="hommes", then=Value(0)),
+            When(slug="femmes", then=Value(1)),
+            When(slug="parfums", then=Value(2)),
+            When(slug="accessoires", then=Value(3)),
+            output_field=IntegerField(),
+        )
+    )
+
+
 def _parse_shipping_fee(value):
     try:
         fee = Decimal(str(value))
@@ -180,7 +193,7 @@ def home(request):
 
 
 
-    categories = Category.objects.all()
+    categories = _menu_categories()
 
 
 
@@ -245,7 +258,7 @@ def product_list(request, gender=None):
             | Q(description__icontains=search_query)
         )
 
-    categories = Category.objects.all()
+    categories = _menu_categories()
 
     return render(request, "shop/product_list.html", {
         "products": products,
@@ -346,7 +359,7 @@ def category_detail(request, slug):
 
 
 
-    categories = Category.objects.all()
+    categories = _menu_categories()
 
 
 
@@ -434,7 +447,7 @@ def product_detail(request, slug):
 
 
 
-    categories = Category.objects.all()
+    categories = _menu_categories()
     variants = [variant for variant in product.variants.all() if variant.is_active]
     related_products = (
         Product.objects.select_related("category")

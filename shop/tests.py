@@ -144,8 +144,15 @@ class CatalogSeedTests(TestCase):
         }
         products = Product.objects.filter(slug__in=robe_slugs)
         self.assertEqual(products.count(), len(robe_slugs))
-        self.assertEqual(set(products.values_list("category__slug", flat=True)), {"robes-femme"})
+        self.assertEqual(set(products.values_list("category__slug", flat=True)), {"femmes"})
         self.assertEqual(set(products.values_list("gender", flat=True)), {"femme"})
+
+    def test_storefront_only_exposes_the_four_requested_categories(self):
+        response = self.client.get(reverse("shop:product_list"))
+        for name in ("Hommes", "Femmes", "Parfums", "Accessoires"):
+            self.assertContains(response, name)
+        for legacy_name in ("Robes Femme", "Mode Femme", "Mode Homme", "Beauté & Ongles"):
+            self.assertNotContains(response, legacy_name)
 
 
 class StripeTests(TestCase):
