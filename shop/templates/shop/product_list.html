@@ -51,8 +51,8 @@
     {% for product in products %}
     <article class="motion-reveal product-card group overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/80 shadow-glow transition duration-500 hover:-translate-y-1 hover:border-accent hover:bg-slate-900/95">
       <a href="{% url 'shop:product_detail' product.slug %}" class="block overflow-hidden rounded-[2rem]">
-        {% if product.image %}
-        <img src="{{ product.image.url }}" alt="{{ product.title }}" class="h-80 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{% static 'img/og-default.svg' %}';">
+        {% if product.display_image_url %}
+        <img src="{{ product.display_image_url }}" alt="{{ product.title }}" class="h-80 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{% static 'img/og-default.svg' %}';">
         {% else %}
         <div class="h-80 bg-white/5"></div>
         {% endif %}

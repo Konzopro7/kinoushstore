@@ -126,6 +126,15 @@ class StoreLanguageTests(TestCase):
             self.assertContains(response, language)
 
 
+class CatalogSeedTests(TestCase):
+    def test_catalogue_product_uses_static_image_and_video_media(self):
+        product = Product.objects.get(slug="kaftan-azur-majestueux")
+        response = self.client.get(product.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "/static/img/catalog/kaftan-azur-main.jpeg")
+        self.assertContains(response, "/static/img/catalog/look-kaftan-azur-1.mp4")
+
+
 class StripeTests(TestCase):
     def setUp(self):
         self.category = Category.objects.create(name="Cat")

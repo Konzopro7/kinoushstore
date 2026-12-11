@@ -32,7 +32,7 @@ class ProductVariantInline(admin.TabularInline):
 class ProductMediaInline(admin.TabularInline):
     model = ProductMedia
     extra = 1
-    fields = ("media_type", "file", "poster", "alt_text", "caption", "sort_order", "is_active")
+    fields = ("media_type", "file", "static_path", "poster", "alt_text", "caption", "sort_order", "is_active")
 
 
 @admin.register(Product)

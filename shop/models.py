@@ -9,6 +9,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
 from django.urls import reverse
+from django.templatetags.static import static
 
 
 class Category(models.Model):
@@ -44,6 +45,11 @@ class Product(models.Model):
     slug = models.SlugField(unique=True, blank=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     image = models.ImageField(upload_to="categories/", blank=True, null=True)
+    catalog_image = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Image statique du catalogue (utilisee pour le catalogue de demonstration).",
+    )
     short_description = models.CharField(max_length=255, blank=True)
     description = models.TextField(blank=True)
     is_featured = models.BooleanField(default=False)
@@ -61,6 +67,12 @@ class Product(models.Model):
 
     def get_absolute_url(self):
         return reverse("shop:product_detail", args=[self.slug])
+
+    @property
+    def display_image_url(self):
+        if self.image:
+            return self.image.url
+        return static(self.catalog_image) if self.catalog_image else ""
 
 
 class ProductVariant(models.Model):
@@ -102,8 +114,14 @@ class ProductMedia(models.Model):
     media_type = models.CharField(max_length=5, choices=MEDIA_TYPE_CHOICES, default=IMAGE)
     file = models.FileField(
         upload_to="products/media/%Y/%m/",
+        blank=True,
         validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp", "gif", "mp4", "webm", "mov"])],
         help_text="Image : JPG, PNG, WEBP ou GIF. Video : MP4, WEBM ou MOV.",
+    )
+    static_path = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text="Chemin statique utilise pour le catalogue de demonstration.",
     )
     poster = models.ImageField(
         upload_to="products/media/posters/%Y/%m/",
@@ -122,6 +140,12 @@ class ProductMedia(models.Model):
 
     def __str__(self):
         return f"{self.product.title} - {self.get_media_type_display()}"
+
+    @property
+    def display_url(self):
+        if self.file:
+            return self.file.url
+        return static(self.static_path) if self.static_path else ""
 
     def clean(self):
         super().clean()
