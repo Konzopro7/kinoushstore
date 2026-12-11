@@ -154,6 +154,11 @@ class CatalogSeedTests(TestCase):
         for legacy_name in ("Robes Femme", "Mode Femme", "Mode Homme", "Beauté & Ongles"):
             self.assertNotContains(response, legacy_name)
 
+    def test_henne_collection_is_an_accessory_product(self):
+        product = Product.objects.get(slug="vernis-ykh-beauty")
+        self.assertEqual(product.title, "Collection Henné YKH Signature")
+        self.assertEqual(product.category.slug, "accessoires")
+
 
 class StripeTests(TestCase):
     def setUp(self):
