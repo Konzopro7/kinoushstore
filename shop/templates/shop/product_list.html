@@ -49,7 +49,7 @@
   </aside>
   <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
     {% for product in products %}
-    <article class="group overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/80 shadow-glow transition duration-500 hover:-translate-y-1 hover:border-accent hover:bg-slate-900/95">
+    <article class="motion-reveal product-card group overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/80 shadow-glow transition duration-500 hover:-translate-y-1 hover:border-accent hover:bg-slate-900/95">
       <a href="{% url 'shop:product_detail' product.slug %}" class="block overflow-hidden rounded-[2rem]">
         {% if product.image %}
         <img src="{{ product.image.url }}" alt="{{ product.title }}" class="h-80 w-full object-cover transition duration-700 group-hover:scale-105" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{% static 'img/og-default.svg' %}';">
@@ -60,6 +60,7 @@
       <div class="p-6">
         <p class="text-xs uppercase tracking-[0.35em] text-slate-400">{{ product.category.name }}</p>
         <h2 class="mt-4 text-xl font-semibold text-white"><a href="{% url 'shop:product_detail' product.slug %}" class="block transition hover:text-accent">{{ product.title }}</a></h2>
+        {% if product.review_count %}<p class="mt-2 text-xs tracking-[.08em] text-gold">★★★★★ <span class="tracking-normal text-slate-400">{{ product.review_average|floatformat:1 }} ({{ product.review_count }})</span></p>{% endif %}
         <p class="mt-3 text-lg font-semibold text-accent">{{ product.price }} $</p>
       </div>
     </article>

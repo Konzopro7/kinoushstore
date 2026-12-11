@@ -1,13 +1,19 @@
 {% extends "core/base.html" %}
-{% load static %}
+{% load static store_i18n %}
 {% block title %}Kinoush Store - Fashion & Beauty{% endblock %}
 {% block meta_description %}Kinoush Store : mode, accessoires et beauté choisis avec soin pour révéler votre élégance naturelle.{% endblock %}
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'shop:home' %}{% endblock %}
 {% block extra_head %}<link rel="preload" as="image" href="{% static 'img/hero.jpg' %}">{% endblock %}
-{% block main_classes %}pt-20{% endblock %}
+{% block main_classes %}pt-32{% endblock %}
 {% block content %}
 <section class="brand-hero relative overflow-hidden rounded-b-[2.5rem] px-6 py-20 shadow-glow sm:px-10 lg:px-16 lg:py-28">
-  <div class="max-w-2xl">
+  <div class="max-w-2xl translated-hero-copy">
+    <p class="text-xs font-bold uppercase tracking-[0.35em] text-accent">{% store_text "hero.eyebrow" %}</p>
+    <h1 class="mt-6 text-5xl font-semibold leading-[.95] text-white sm:text-6xl lg:text-7xl">{% store_text "hero.title" %}</h1>
+    <p class="mt-7 max-w-xl text-lg leading-8 text-slate-200">{% store_text "hero.body" %}</p>
+    <div class="mt-9 flex flex-col gap-3 sm:flex-row"><a href="{% url 'shop:product_list' %}" class="inline-flex items-center justify-center rounded-full bg-accent px-7 py-4 text-sm font-bold uppercase tracking-[0.2em] text-black transition hover:bg-accentDark">{% store_text "hero.cta" %}</a><a href="{% url 'shop:about' %}" class="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/10 px-7 py-4 text-sm font-bold uppercase tracking-[0.2em] text-white transition hover:bg-white/20">{% store_text "hero.story" %}</a></div>
+  </div>
+  <div class="legacy-hero-copy max-w-2xl">
     <p class="text-xs font-bold uppercase tracking-[0.35em] text-accent">Kinoush Store · Fashion & Beauty</p>
     <h1 class="mt-6 text-5xl font-semibold leading-[.95] text-white sm:text-6xl lg:text-7xl">Révélez votre<br>élégance naturelle.</h1>
     <p class="mt-7 max-w-xl text-lg leading-8 text-slate-200">Des pièces mode, accessoires et essentiels beauté choisis pour sublimer ce qui vous ressemble.</p>
@@ -30,6 +36,12 @@
     <a href="{% url 'shop:product_list_women' %}" class="group overflow-hidden rounded-[2rem] bg-white shadow-glow"><img src="{% static 'img/femmes.jpg' %}" alt="Collection femmes" class="h-72 w-full object-cover transition duration-700 group-hover:scale-105"><div class="p-6"><p class="text-xs uppercase tracking-[.25em] text-slate-400">Collection</p><h3 class="mt-2 text-3xl font-semibold">Femmes</h3></div></a>
     <a href="{% url 'shop:product_list_men' %}" class="group overflow-hidden rounded-[2rem] bg-white shadow-glow"><img src="{% static 'img/hommes.jpg' %}" alt="Collection hommes" class="h-72 w-full object-cover transition duration-700 group-hover:scale-105"><div class="p-6"><p class="text-xs uppercase tracking-[.25em] text-slate-400">Collection</p><h3 class="mt-2 text-3xl font-semibold">Hommes</h3></div></a>
     <a href="{% url 'shop:product_list' %}" class="group overflow-hidden rounded-[2rem] bg-white shadow-glow"><img src="{% static 'img/parfums.jpg' %}" alt="Beauté et accessoires" class="h-72 w-full object-cover transition duration-700 group-hover:scale-105"><div class="p-6"><p class="text-xs uppercase tracking-[.25em] text-slate-400">Collection</p><h3 class="mt-2 text-3xl font-semibold">Beauté & accessoires</h3></div></a>
+  </div>
+</section>
+<section class="motion-reveal mb-20 rounded-[2rem] border border-white/10 bg-slate-950/80 p-8 shadow-glow sm:p-10">
+  <div class="grid gap-8 lg:grid-cols-[1.25fr_.75fr] lg:items-center">
+    <div><p class="text-xs font-bold uppercase tracking-[.3em] text-accent">Kinoush, avec vous</p><h2 class="mt-3 text-4xl font-semibold text-white">Votre style raconte une histoire. Faites-la rayonner.</h2><p class="mt-4 max-w-2xl leading-7 text-slate-300">Decouvrez de nouvelles inspirations, comparez les modeles et retrouvez les pieces qui vous donnent confiance. Chaque selection est une invitation a vous sentir pleinement vous-meme.</p></div>
+    <div class="rounded-2xl bg-white/5 p-6"><p class="text-lg font-display font-semibold text-white">Un produit vous a conquis ?</p><p class="mt-3 text-sm leading-6 text-slate-300">Laissez votre note apres votre commande. Vos retours guident notre communaute et inspirent les prochaines selections.</p><a href="{% url 'shop:product_list' %}" class="cta-button mt-5 inline-flex rounded-full bg-accent px-5 py-3 text-sm font-bold uppercase tracking-[.15em] text-black transition hover:bg-accentDark">Explorer la boutique</a></div>
   </div>
 </section>
 {% endblock %}

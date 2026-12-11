@@ -27,7 +27,8 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Count, Q
+from django.db import IntegrityError
+from django.db.models import Avg, Count, Q
 from django.db.models.functions import TruncDate
 
 
@@ -75,7 +76,16 @@ from django.http import JsonResponse
 
 
 
-from .models import Product, ProductVariant, Category, Order, OrderItem, NewsletterSubscriber, SiteVisit
+from .models import (
+    Category,
+    NewsletterSubscriber,
+    Order,
+    OrderItem,
+    Product,
+    ProductReview,
+    ProductVariant,
+    SiteVisit,
+)
 from .services import authorize_order, create_order_from_cart, mark_order_paid, remember_order
 from .admin_2fa import admin_2fa_required
 
@@ -204,7 +214,10 @@ def home(request):
 
 def product_list(request, gender=None):
 
-    products = Product.objects.all()
+    products = Product.objects.annotate(
+        review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
+        review_count=Count("reviews", filter=Q(reviews__is_approved=True)),
+    )
 
     if gender in ("homme", "femme"):
         if gender == "homme":
@@ -322,7 +335,10 @@ def category_detail(request, slug):
 
 
 
-    products = category.products.all()
+    products = category.products.annotate(
+        review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
+        review_count=Count("reviews", filter=Q(reviews__is_approved=True)),
+    )
 
 
 
@@ -403,7 +419,13 @@ def product_detail(request, slug):
 
 
     product = get_object_or_404(
-        Product.objects.select_related("category").prefetch_related("variants"), slug=slug
+        Product.objects.select_related("category")
+        .prefetch_related("variants", "media_items")
+        .annotate(
+            review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
+            review_count=Count("reviews", filter=Q(reviews__is_approved=True)),
+        ),
+        slug=slug,
     )
 
 
@@ -416,6 +438,10 @@ def product_detail(request, slug):
     variants = [variant for variant in product.variants.all() if variant.is_active]
     related_products = (
         Product.objects.select_related("category")
+        .annotate(
+            review_average=Avg("reviews__rating", filter=Q(reviews__is_approved=True)),
+            review_count=Count("reviews", filter=Q(reviews__is_approved=True)),
+        )
         .filter(category=product.category)
         .exclude(pk=product.pk)
         .order_by("-is_featured", "title")[:4]
@@ -448,6 +474,8 @@ def product_detail(request, slug):
         "variants": variants,
 
         "related_products": related_products,
+        "media_items": [media for media in product.media_items.all() if media.is_active],
+        "reviews": product.reviews.filter(is_approved=True)[:12],
 
 
 
@@ -456,6 +484,41 @@ def product_detail(request, slug):
 
 
     })
+
+
+@require_POST
+def submit_product_review(request, slug):
+    """Accept a review, then leave publication to an administrator."""
+    product = get_object_or_404(Product, slug=slug)
+    if request.POST.get("website"):
+        return redirect(product.get_absolute_url())
+
+    name = request.POST.get("name", "").strip()
+    email = request.POST.get("email", "").strip().lower()
+    comment = request.POST.get("comment", "").strip()
+    try:
+        rating = int(request.POST.get("rating", "0"))
+        validate_email(email)
+    except (TypeError, ValueError, ValidationError):
+        rating = 0
+
+    if not name or not email or not comment or not 1 <= rating <= 5:
+        messages.error(request, "Veuillez completer votre nom, votre e-mail, votre note et votre avis.")
+        return redirect(f"{product.get_absolute_url()}#avis")
+
+    try:
+        ProductReview.objects.create(
+            product=product,
+            name=name[:100],
+            email=email,
+            rating=rating,
+            comment=comment[:1000],
+        )
+    except IntegrityError:
+        messages.info(request, "Un avis est deja en attente de validation pour cette adresse e-mail.")
+    else:
+        messages.success(request, "Merci ! Votre avis sera publie apres validation par notre equipe.")
+    return redirect(f"{product.get_absolute_url()}#avis")
 
 
 

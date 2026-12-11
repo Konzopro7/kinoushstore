@@ -8,7 +8,7 @@ from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
 from django.utils import timezone
-from .models import Category, Order, OrderItem, Product, ProductVariant, SiteVisit
+from .models import Category, Order, OrderItem, Product, ProductReview, ProductVariant, SiteVisit
 from .middleware import SiteVisitMiddleware
 class CartTests(TestCase):
     def setUp(self):
@@ -64,6 +64,67 @@ class CartTests(TestCase):
             {"quantity": 1, "next": "https://untrusted.example/phishing"},
         )
         self.assertRedirects(response, reverse("shop:cart_detail"))
+
+class ProductReviewTests(TestCase):
+    def setUp(self):
+        category = Category.objects.create(name="Avis")
+        self.product = Product.objects.create(
+            category=category, title="Produit evalue", price=Decimal("35.00"), stock=2
+        )
+
+    def test_customer_review_is_submitted_for_moderation(self):
+        response = self.client.post(
+            reverse("shop:submit_product_review", args=[self.product.slug]),
+            {
+                "name": "Awa",
+                "email": "awa@example.com",
+                "rating": "5",
+                "comment": "Tres belle selection et envoi soigne.",
+            },
+        )
+        self.assertRedirects(response, f"{self.product.get_absolute_url()}#avis")
+        review = ProductReview.objects.get(product=self.product)
+        self.assertFalse(review.is_approved)
+        self.assertEqual(review.rating, 5)
+
+    def test_only_approved_reviews_appear_on_product_page(self):
+        ProductReview.objects.create(
+            product=self.product,
+            name="Visible",
+            email="visible@example.com",
+            rating=4,
+            comment="Un avis publie.",
+            is_approved=True,
+        )
+        ProductReview.objects.create(
+            product=self.product,
+            name="Cache",
+            email="hidden@example.com",
+            rating=1,
+            comment="Un avis en attente.",
+        )
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertContains(response, "Visible")
+        self.assertNotContains(response, "Cache")
+        self.assertContains(response, "4,0/5")
+
+
+class StoreLanguageTests(TestCase):
+    def test_customer_can_switch_to_arabic_with_rtl_layout(self):
+        response = self.client.post(
+            reverse("set_language"), {"language": "ar", "next": reverse("shop:home")}
+        )
+        self.assertRedirects(response, reverse("shop:home"))
+        response = self.client.get(reverse("shop:home"))
+        self.assertContains(response, 'lang="ar"')
+        self.assertContains(response, 'dir="rtl"')
+        self.assertContains(response, "الرئيسية")
+
+    def test_language_picker_offers_all_storefront_languages(self):
+        response = self.client.get(reverse("shop:home"))
+        for language in ("Français", "English", "Español", "العربية"):
+            self.assertContains(response, language)
+
 
 class StripeTests(TestCase):
     def setUp(self):

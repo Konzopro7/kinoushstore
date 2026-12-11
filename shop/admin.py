@@ -2,7 +2,17 @@ from django.contrib import admin, messages
 from django.utils import timezone
 
 from .emails import email_delivered, email_shipped
-from .models import Category, Order, OrderItem, NewsletterSubscriber, Product, ProductVariant, SiteVisit
+from .models import (
+    Category,
+    NewsletterSubscriber,
+    Order,
+    OrderItem,
+    Product,
+    ProductMedia,
+    ProductReview,
+    ProductVariant,
+    SiteVisit,
+)
 
 
 @admin.register(Category)
@@ -19,6 +29,12 @@ class ProductVariantInline(admin.TabularInline):
     fields = ("name", "sku", "price_adjustment", "stock", "image", "is_active")
 
 
+class ProductMediaInline(admin.TabularInline):
+    model = ProductMedia
+    extra = 1
+    fields = ("media_type", "file", "poster", "alt_text", "caption", "sort_order", "is_active")
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = ("title", "category", "price", "stock", "gender", "is_featured")
@@ -26,7 +42,21 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ("title", "slug")
     prepopulated_fields = {"slug": ("title",)}
     list_select_related = ("category",)
-    inlines = [ProductVariantInline]
+    inlines = [ProductVariantInline, ProductMediaInline]
+
+
+@admin.register(ProductReview)
+class ProductReviewAdmin(admin.ModelAdmin):
+    list_display = ("product", "name", "rating", "is_approved", "created_at")
+    list_filter = ("is_approved", "rating", "created_at")
+    search_fields = ("product__title", "name", "email", "comment")
+    list_select_related = ("product",)
+    readonly_fields = ("product", "name", "email", "rating", "comment", "created_at")
+    actions = ("approve_reviews",)
+
+    @admin.action(description="Publier les avis selectionnes")
+    def approve_reviews(self, request, queryset):
+        queryset.update(is_approved=True)
 
 
 class OrderItemInline(admin.TabularInline):

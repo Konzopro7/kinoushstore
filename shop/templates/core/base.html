@@ -1,6 +1,6 @@
-{% load static %}
+{% load static store_i18n %}
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="UTF-8">
   <title>{% block title %}Kinoush Store - Parfums, Habits & Accessoires{% endblock %}</title>
@@ -47,37 +47,39 @@
   {% endwith %}
 </head>
 <body class="min-h-screen bg-black text-slate-100 antialiased selection:bg-accent selection:text-black">
-  <a href="#main-content" class="sr-only z-[100] rounded-full bg-white px-5 py-3 text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Aller au contenu</a>
+  <a href="#main-content" class="sr-only z-[100] rounded-full bg-white px-5 py-3 text-black focus:not-sr-only focus:fixed focus:left-4 focus:top-4">{% store_text "skip_to_content" %}</a>
   <div class="site-header fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-black/70 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6 lg:px-8">
       <a href="{% url 'shop:home' %}" class="brand-lockup flex items-center gap-3" aria-label="Kinoush Store - Accueil">
-        <img src="{% static 'img/logo-official.svg' %}" alt="Kinoush Store" class="brand-logo">
+        <img src="{% static 'img/logo-official.svg' %}" alt="Kinoush Store - Fashion & Beauty" class="brand-logo" width="640" height="500">
       </a>
       <div class="hidden items-center gap-8 md:flex">
-        <a href="{% url 'shop:home' %}" class="text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:text-accent">Accueil</a>
-        <a href="{% url 'shop:product_list' %}" class="text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:text-accent">Boutique</a>
-        <a href="{% url 'shop:about' %}" class="text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:text-accent">À propos</a>
-        <a href="{% url 'shop:faq' %}" class="text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:text-accent">FAQ</a>
-        <a href="{% url 'shop:contact' %}" class="text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:text-accent">Contact</a>
+        <a href="{% url 'shop:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">{% store_text "nav.home" %}</a>
+        <a href="{% url 'shop:product_list' %}" class="nav-link {% if 'product_list' in request.resolver_match.url_name or request.resolver_match.url_name == 'category_detail' or request.resolver_match.url_name == 'product_detail' %}is-active{% endif %}">{% store_text "nav.shop" %}</a>
+        <a href="{% url 'shop:about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}is-active{% endif %}">{% store_text "nav.about" %}</a>
+        <a href="{% url 'shop:faq' %}" class="nav-link {% if request.resolver_match.url_name == 'faq' %}is-active{% endif %}">{% store_text "nav.faq" %}</a>
+        <a href="{% url 'shop:contact' %}" class="nav-link {% if request.resolver_match.url_name == 'contact' %}is-active{% endif %}">{% store_text "nav.contact" %}</a>
       </div>
       <div class="flex items-center gap-3">
-        <a href="{% url 'shop:cart_detail' %}" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:border-accent hover:bg-white/10">Panier{% if cart_item_count %} <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-black">{{ cart_item_count }}</span>{% endif %}</a>
-        <button id="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-controls="mobile-menu" aria-expanded="false" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-accent hover:bg-white/10 md:hidden">
+        <form action="{% url 'set_language' %}" method="post" class="language-picker hidden md:block">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><label for="site-language" class="sr-only">{% store_text "language" %}</label><select id="site-language" name="language" onchange="this.form.submit()"><option value="fr" {% if LANGUAGE_CODE == 'fr' %}selected{% endif %}>FR</option><option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>EN</option><option value="es" {% if LANGUAGE_CODE == 'es' %}selected{% endif %}>ES</option><option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>ع</option></select></form>
+        <a href="{% url 'shop:cart_detail' %}" class="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:border-accent hover:bg-white/10">{% store_text "cart" %}{% if cart_item_count %} <span class="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-black">{{ cart_item_count }}</span>{% endif %}</a>
+        <button id="menu-toggle" type="button" aria-label="{% store_text 'open_menu' %}" data-open-label="{% store_text 'open_menu' %}" data-close-label="{% store_text 'close_menu' %}" aria-controls="mobile-menu" aria-expanded="false" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-accent hover:bg-white/10 md:hidden">
           <span class="text-lg">☰</span>
         </button>
       </div>
     </div>
     <div id="mobile-menu" class="hidden border-t border-white/10 bg-black/95 py-4 md:hidden">
       <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:px-6 lg:px-8">
-        <a href="{% url 'shop:home' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">Accueil</a>
-        <a href="{% url 'shop:product_list' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">Boutique</a>
-        <a href="{% url 'shop:about' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">À propos</a>
-        <a href="{% url 'shop:faq' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">FAQ</a>
-        <a href="{% url 'shop:contact' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">Contact</a>
+        <form action="{% url 'set_language' %}" method="post" class="language-picker mb-2">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><label for="mobile-site-language" class="text-xs font-bold uppercase tracking-[.2em] text-slate-400">{% store_text "language" %}</label><select id="mobile-site-language" name="language" onchange="this.form.submit()"><option value="fr" {% if LANGUAGE_CODE == 'fr' %}selected{% endif %}>Français</option><option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option><option value="es" {% if LANGUAGE_CODE == 'es' %}selected{% endif %}>Español</option><option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>العربية</option></select></form>
+        <a href="{% url 'shop:home' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">{% store_text "nav.home" %}</a>
+        <a href="{% url 'shop:product_list' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">{% store_text "nav.shop" %}</a>
+        <a href="{% url 'shop:about' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">{% store_text "nav.about" %}</a>
+        <a href="{% url 'shop:faq' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">{% store_text "nav.faq" %}</a>
+        <a href="{% url 'shop:contact' %}" class="rounded-3xl px-4 py-3 text-sm uppercase tracking-[0.25em] text-slate-200 transition hover:bg-white/5 hover:text-accent">{% store_text "nav.contact" %}</a>
       </div>
     </div>
   </div>
-  <main id="main-content" class="{% block main_classes %}pt-28{% endblock %}">
+  <main id="main-content" class="{% block main_classes %}pt-36{% endblock %}">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       {% if messages %}
         <div class="space-y-3 pb-6">
@@ -112,8 +114,9 @@
       mobileMenu.classList.toggle('hidden');
       const isOpen = !mobileMenu.classList.contains('hidden');
       toggle.setAttribute('aria-expanded', String(isOpen));
-      toggle.setAttribute('aria-label', isOpen ? 'Fermer le menu' : 'Ouvrir le menu');
+      toggle.setAttribute('aria-label', isOpen ? toggle.dataset.closeLabel : toggle.dataset.openLabel);
     });
   </script>
+  {% block body_scripts %}{% endblock %}
 </body>
 </html>

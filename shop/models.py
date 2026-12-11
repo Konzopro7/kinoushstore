@@ -1,7 +1,10 @@
 from decimal import Decimal
+from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator, MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.utils.text import slugify
@@ -83,6 +86,77 @@ class ProductVariant(models.Model):
     @property
     def price(self):
         return self.product.price + self.price_adjustment
+
+
+class ProductMedia(models.Model):
+    """Additional visual content shown in a product gallery."""
+
+    IMAGE = "image"
+    VIDEO = "video"
+    MEDIA_TYPE_CHOICES = (
+        (IMAGE, "Image"),
+        (VIDEO, "Video"),
+    )
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="media_items")
+    media_type = models.CharField(max_length=5, choices=MEDIA_TYPE_CHOICES, default=IMAGE)
+    file = models.FileField(
+        upload_to="products/media/%Y/%m/",
+        validators=[FileExtensionValidator(allowed_extensions=["jpg", "jpeg", "png", "webp", "gif", "mp4", "webm", "mov"])],
+        help_text="Image : JPG, PNG, WEBP ou GIF. Video : MP4, WEBM ou MOV.",
+    )
+    poster = models.ImageField(
+        upload_to="products/media/posters/%Y/%m/",
+        blank=True,
+        help_text="Image d'aperçu facultative pour une video.",
+    )
+    alt_text = models.CharField(max_length=160, blank=True)
+    caption = models.CharField(max_length=160, blank=True)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ("sort_order", "id")
+        verbose_name = "media produit"
+        verbose_name_plural = "medias produit"
+
+    def __str__(self):
+        return f"{self.product.title} - {self.get_media_type_display()}"
+
+    def clean(self):
+        super().clean()
+        if not self.file:
+            return
+        extension = Path(self.file.name).suffix.lower().lstrip(".")
+        allowed = {
+            self.IMAGE: {"jpg", "jpeg", "png", "webp", "gif"},
+            self.VIDEO: {"mp4", "webm", "mov"},
+        }
+        if extension and extension not in allowed[self.media_type]:
+            raise ValidationError({"file": "Le type choisi ne correspond pas au format du fichier."})
+
+
+class ProductReview(models.Model):
+    """A customer review. Reviews are intentionally moderated before publication."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="reviews")
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    comment = models.TextField(max_length=1000)
+    is_approved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        constraints = [
+            models.UniqueConstraint(fields=("product", "email"), name="unique_product_review_email"),
+        ]
+        verbose_name = "avis client"
+        verbose_name_plural = "avis clients"
+
+    def __str__(self):
+        return f"{self.product.title} - {self.rating}/5 par {self.name}"
 
 
 class Order(models.Model):

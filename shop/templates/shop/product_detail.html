@@ -6,77 +6,50 @@
 {% block canonical_url %}{{ request.scheme }}://{{ request.get_host }}{% url 'shop:product_detail' product.slug %}{% endblock %}
 {% block extra_head %}
 <style>
-  .product-detail-media { aspect-ratio: 4 / 5; max-height: 620px; }
-  .product-detail-media img { transition: transform .7s ease; }
-  .product-detail-media:hover img { transform: scale(1.04); }
+  .product-stage { aspect-ratio: 4 / 5; max-height: 650px; }
+  .product-stage > * { height:100%; width:100%; object-fit:cover; }
+  .gallery-thumb[aria-current="true"] { border-color:var(--brown)!important; box-shadow:0 0 0 2px rgba(130,86,65,.18); }
+  .star-input { direction:rtl; display:inline-flex; gap:.18rem; }
+  .star-input input { position:absolute; opacity:0; pointer-events:none; }
+  .star-input label { color:#d0c2b9; cursor:pointer; font-size:1.75rem; line-height:1; transition:transform .18s,color .18s; }
+  .star-input label:hover,.star-input label:hover~label,.star-input input:checked~label { color:var(--gold); transform:scale(1.08); }
 </style>
 {% endblock %}
 {% block content %}
-<div class="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-  <div class="space-y-6">
-    <div class="overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/85 p-3 shadow-glow">
-      <div class="product-detail-media overflow-hidden rounded-[1.5rem] bg-white/5">
-        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.title }}" class="h-full w-full object-cover" loading="eager" decoding="async">{% else %}<div class="flex h-full items-center justify-center text-slate-400">Image non disponible</div>{% endif %}
-      </div>
-    </div>
-    <div class="grid gap-5 sm:grid-cols-2">
-      <div class="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-6">
-        <p class="text-xs uppercase tracking-[0.3em] text-accent">Description</p>
-        <p class="mt-4 text-sm leading-7 text-slate-300">{{ product.description|default:'Description du produit à venir.' }}</p>
-      </div>
-      <div class="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-6">
-        <p class="text-xs uppercase tracking-[0.3em] text-accent">Détails</p>
-        <ul class="mt-4 space-y-3 text-sm text-slate-300">
-          <li><span class="font-semibold text-white">Catégorie :</span> {{ product.category.name }}</li>
-          {% if product.gender %}<li><span class="font-semibold text-white">Genre :</span> {{ product.get_gender_display }}</li>{% endif %}
-          <li><span class="font-semibold text-white">Référence :</span> KNS-{{ product.id }}</li>
-        </ul>
-      </div>
-    </div>
+<div class="grid gap-10 lg:grid-cols-[1.1fr_.9fr]">
+  <div class="motion-reveal space-y-5">
+    <div class="overflow-hidden rounded-[2rem] border border-white/10 bg-slate-950/85 p-3 shadow-glow"><div id="product-stage" class="product-stage overflow-hidden rounded-[1.5rem] bg-white/5">
+      {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.title }}" loading="eager" decoding="async">
+      {% elif media_items %}{% with first_media=media_items.0 %}{% if first_media.media_type == 'video' %}<video controls playsinline preload="metadata" {% if first_media.poster %}poster="{{ first_media.poster.url }}"{% endif %}><source src="{{ first_media.file.url }}"></video>{% else %}<img src="{{ first_media.file.url }}" alt="{{ first_media.alt_text|default:product.title }}" loading="eager">{% endif %}{% endwith %}
+      {% else %}<div class="flex h-full items-center justify-center text-slate-400">Image bientot disponible</div>{% endif %}
+    </div></div>
+    {% if product.image or media_items %}<div class="flex gap-3 overflow-x-auto pb-2" aria-label="Galerie {{ product.title }}">
+      {% if product.image %}<button type="button" class="gallery-thumb shrink-0 overflow-hidden rounded-2xl border-2 border-accent bg-white/60 p-1" aria-current="true" data-kind="image" data-src="{{ product.image.url }}" data-alt="{{ product.title }}"><img src="{{ product.image.url }}" alt="" class="h-20 w-16 rounded-xl object-cover" loading="lazy"></button>{% endif %}
+      {% for media in media_items %}<button type="button" class="gallery-thumb relative shrink-0 overflow-hidden rounded-2xl border-2 border-transparent bg-white/60 p-1" aria-current="false" data-kind="{{ media.media_type }}" data-src="{{ media.file.url }}" data-poster="{% if media.poster %}{{ media.poster.url }}{% endif %}" data-alt="{{ media.alt_text|default:product.title }}">
+        {% if media.media_type == 'video' %}{% if media.poster %}<img src="{{ media.poster.url }}" alt="" class="h-20 w-16 rounded-xl object-cover" loading="lazy">{% else %}<span class="flex h-20 w-16 items-center justify-center rounded-xl bg-brown text-xl text-white">&#9658;</span>{% endif %}<span class="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-2 py-1 text-[10px] font-bold uppercase text-white">Video</span>{% else %}<img src="{{ media.file.url }}" alt="" class="h-20 w-16 rounded-xl object-cover" loading="lazy">{% endif %}
+      </button>{% endfor %}
+    </div>{% endif %}
+    <div class="grid gap-5 sm:grid-cols-2"><div class="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-6"><p class="text-xs uppercase tracking-[.3em] text-accent">Description</p><p class="mt-4 text-sm leading-7 text-slate-300">{{ product.description|default:'Une piece choisie avec soin pour completer votre allure.' }}</p></div><div class="rounded-[1.5rem] border border-white/10 bg-slate-950/80 p-6"><p class="text-xs uppercase tracking-[.3em] text-accent">Pourquoi vous allez l'aimer</p><ul class="mt-4 space-y-3 text-sm leading-6 text-slate-300"><li>Selection Kinoush pensee pour votre style.</li><li>Plusieurs modeles pour trouver votre favori.</li><li>Paiement securise et accompagnement attentionne.</li></ul></div></div>
   </div>
-  <aside class="h-fit rounded-[2rem] border border-white/10 bg-slate-950/80 p-7 shadow-glow lg:sticky lg:top-32">
-    <p class="text-xs uppercase tracking-[0.35em] text-accent">{{ product.category.name }}</p>
-    <h1 class="mt-4 text-4xl font-display font-semibold text-white">{{ product.title }}</h1>
-    <p class="mt-3 text-2xl font-semibold text-accent">À partir de {{ product.price }} $</p>
-    {% if product.short_description %}<p class="mt-5 leading-7 text-slate-300">{{ product.short_description }}</p>{% endif %}
-    <form method="post" action="{% url 'shop:add_to_cart' product.id %}" class="mt-8 space-y-5">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{% url 'shop:cart_detail' %}">
-      {% if variants %}
-      <fieldset>
-        <legend class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">Choisissez votre modèle</legend>
-        <div class="mt-3 grid gap-3">
-          {% for variant in variants %}
-          <label class="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-4 py-3 transition hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent/10">
-            <span class="flex items-center gap-3"><input type="radio" name="variant_id" value="{{ variant.id }}" {% if forloop.first %}checked{% endif %} class="accent-pink-500"><span><span class="block font-semibold text-white">{{ variant.name }}</span>{% if variant.sku %}<span class="text-xs text-slate-400">{{ variant.sku }}</span>{% endif %}</span></span>
-            <span class="text-right text-sm"><span class="block font-semibold text-accent">{{ variant.price }} $</span><span class="text-xs text-slate-400">{% if variant.stock %}{{ variant.stock }} en stock{% else %}Indisponible{% endif %}</span></span>
-          </label>
-          {% endfor %}
-        </div>
-      </fieldset>
-      {% endif %}
-      <div>
-        <label for="quantity" class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-300">Quantité</label>
-        <input id="quantity" type="number" name="quantity" value="1" min="1" class="mt-3 w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none transition focus:border-accent">
-      </div>
-      <button type="submit" class="inline-flex w-full items-center justify-center rounded-full bg-accent px-6 py-4 text-sm font-semibold uppercase tracking-[0.2em] text-black transition hover:bg-accentDark hover:text-white">Ajouter au panier</button>
+  <aside class="motion-reveal h-fit rounded-[2rem] border border-white/10 bg-slate-950/80 p-7 shadow-glow lg:sticky lg:top-36">
+    <p class="text-xs uppercase tracking-[.35em] text-accent">{{ product.category.name }}</p><h1 class="mt-4 text-4xl font-display font-semibold text-white">{{ product.title }}</h1>
+    {% if product.review_count %}<a href="#avis" class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brown"><span class="tracking-[.12em] text-gold">★★★★★</span><span>{{ product.review_average|floatformat:1 }}/5 ({{ product.review_count }} avis)</span></a>{% else %}<a href="#avis" class="mt-4 inline-block text-sm font-semibold text-brown underline underline-offset-4">Soyez le premier a donner votre avis</a>{% endif %}
+    <p class="mt-4 text-2xl font-semibold text-accent">A partir de {{ product.price }} $</p>{% if product.short_description %}<p class="mt-5 leading-7 text-slate-300">{{ product.short_description }}</p>{% endif %}
+    <form method="post" action="{% url 'shop:add_to_cart' product.id %}" class="mt-8 space-y-5">{% csrf_token %}<input type="hidden" name="next" value="{% url 'shop:cart_detail' %}">
+      {% if variants %}<fieldset><legend class="text-sm font-semibold uppercase tracking-[.2em] text-slate-300">Choisissez votre modele</legend><div class="mt-3 grid gap-3">{% for variant in variants %}<label class="flex cursor-pointer items-center justify-between rounded-2xl border border-white/10 bg-black/30 px-4 py-3 transition hover:border-accent has-[:checked]:border-accent has-[:checked]:bg-accent/10"><span class="flex items-center gap-3"><input type="radio" name="variant_id" value="{{ variant.id }}" {% if forloop.first %}checked{% endif %} class="accent-pink-500"><span><span class="block font-semibold text-white">{{ variant.name }}</span>{% if variant.sku %}<span class="text-xs text-slate-400">{{ variant.sku }}</span>{% endif %}</span></span><span class="text-right text-sm"><span class="block font-semibold text-accent">{{ variant.price }} $</span><span class="text-xs text-slate-400">{% if variant.stock %}{{ variant.stock }} en stock{% else %}Indisponible{% endif %}</span></span></label>{% endfor %}</div></fieldset>{% endif %}
+      <div><label for="quantity" class="text-sm font-semibold uppercase tracking-[.2em] text-slate-300">Quantite</label><input id="quantity" type="number" name="quantity" value="1" min="1" class="mt-3 w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-white outline-none transition focus:border-accent"></div><button type="submit" class="cta-button inline-flex w-full items-center justify-center rounded-full bg-accent px-6 py-4 text-sm font-semibold uppercase tracking-[.2em] text-black transition hover:bg-accentDark hover:text-white">Ajouter au panier</button>
     </form>
-    <div class="mt-6 rounded-2xl border border-white/10 bg-black/25 p-4 text-sm leading-6 text-slate-300">Paiement sécurisé · Livraison sous 2 à 5 jours ouvrables · Retours simplifiés.</div>
+    <div class="mt-6 rounded-2xl border border-white/10 bg-black/25 p-4 text-sm leading-6 text-slate-300"><strong class="text-white">Votre coup de coeur merite le meilleur.</strong><br>Paiement securise, suivi attentionne et livraison soignee.</div>
   </aside>
 </div>
 
-{% if related_products %}
-<section class="mt-20">
-  <p class="text-xs uppercase tracking-[0.35em] text-accent">Même collection</p>
-  <h2 class="mt-3 text-3xl font-display font-semibold text-white">Découvrez aussi</h2>
-  <div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-    {% for related in related_products %}
-    <article class="group overflow-hidden rounded-[1.5rem] border border-white/10 bg-slate-950/80 transition hover:-translate-y-1 hover:border-accent">
-      <a href="{% url 'shop:product_detail' related.slug %}" class="block">{% if related.image %}<img src="{{ related.image.url }}" alt="{{ related.title }}" class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">{% else %}<div class="h-56 bg-white/5"></div>{% endif %}</a>
-      <div class="p-5"><h3 class="font-semibold text-white"><a href="{% url 'shop:product_detail' related.slug %}" class="hover:text-accent">{{ related.title }}</a></h3><p class="mt-3 font-semibold text-accent">À partir de {{ related.price }} $</p></div>
-    </article>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
+<section id="avis" class="motion-reveal mt-20 scroll-mt-36 rounded-[2rem] border border-white/10 bg-slate-950/80 p-6 shadow-glow sm:p-9"><div class="grid gap-10 lg:grid-cols-[.8fr_1.2fr]"><div><p class="text-xs uppercase tracking-[.35em] text-accent">Avis moderes</p><h2 class="mt-3 text-3xl font-display font-semibold text-white">Votre experience compte.</h2>{% if product.review_count %}<p class="mt-5 text-5xl font-display font-semibold text-brown">{{ product.review_average|floatformat:1 }}<span class="text-xl text-slate-400">/5</span></p><p class="mt-2 text-sm text-slate-400">Base sur {{ product.review_count }} avis publie{{ product.review_count|pluralize:"s" }}.</p>{% else %}<p class="mt-5 leading-7 text-slate-300">Partagez votre ressenti apres votre commande : il aidera notre communaute a choisir avec confiance.</p>{% endif %}<div class="mt-7 rounded-2xl bg-white/5 p-5 text-sm leading-6 text-slate-300">Chaque avis est lu par notre equipe avant publication, pour garder des retours utiles et authentiques.</div></div><div>
+    {% for review in reviews %}<article class="border-b border-white/10 py-5 first:pt-0 last:border-0"><div class="flex items-start justify-between gap-4"><div><h3 class="font-semibold text-white">{{ review.name }}</h3><p class="mt-1 text-sm tracking-[.12em] text-gold">{% for star in '12345' %}{% if forloop.counter <= review.rating %}★{% else %}<span class="text-slate-300">★</span>{% endif %}{% endfor %}</p></div><time class="text-xs text-slate-400">{{ review.created_at|date:"d M Y" }}</time></div><p class="mt-3 text-sm leading-7 text-slate-300">{{ review.comment|linebreaksbr }}</p></article>{% empty %}<p class="rounded-2xl bg-white/5 p-5 text-sm leading-7 text-slate-300">Les premiers avis apparaitront ici apres validation. Votre voix peut inaugurer cette conversation.</p>{% endfor %}
+    <form method="post" action="{% url 'shop:submit_product_review' product.slug %}" class="mt-7 rounded-2xl border border-white/10 bg-white/5 p-5">{% csrf_token %}<input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true"><h3 class="font-display text-2xl font-semibold text-white">Donner votre avis</h3><div class="mt-4 star-input" aria-label="Votre note"><input id="star5" type="radio" name="rating" value="5" required><label for="star5" aria-label="5 etoiles">★</label><input id="star4" type="radio" name="rating" value="4"><label for="star4" aria-label="4 etoiles">★</label><input id="star3" type="radio" name="rating" value="3"><label for="star3" aria-label="3 etoiles">★</label><input id="star2" type="radio" name="rating" value="2"><label for="star2" aria-label="2 etoiles">★</label><input id="star1" type="radio" name="rating" value="1"><label for="star1" aria-label="1 etoile">★</label></div><div class="mt-4 grid gap-4 sm:grid-cols-2"><input name="name" required maxlength="100" placeholder="Votre nom" aria-label="Votre nom" class="w-full rounded-xl border bg-white/80 px-4 py-3 text-ink outline-none focus:border-accent"><input name="email" required type="email" maxlength="254" placeholder="Votre e-mail (non affiche)" aria-label="Votre e-mail" class="w-full rounded-xl border bg-white/80 px-4 py-3 text-ink outline-none focus:border-accent"></div><textarea name="comment" required maxlength="1000" rows="4" placeholder="Qu'avez-vous aime dans ce produit ?" aria-label="Votre avis" class="mt-4 w-full rounded-xl border bg-white/80 px-4 py-3 text-ink outline-none focus:border-accent"></textarea><button type="submit" class="cta-button mt-4 rounded-full bg-accent px-5 py-3 text-sm font-bold uppercase tracking-[.15em] text-black transition hover:bg-accentDark">Envoyer mon avis</button></form>
+  </div></div></section>
+{% if related_products %}<section class="mt-20"><p class="text-xs uppercase tracking-[.35em] text-accent">Completez votre allure</p><h2 class="mt-3 text-3xl font-display font-semibold text-white">Vous aimerez aussi</h2><p class="mt-3 text-slate-300">Des pieces qui se marient naturellement avec votre selection.</p><div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{% for related in related_products %}<article class="product-card group overflow-hidden rounded-[1.5rem] border border-white/10 bg-slate-950/80 transition"><a href="{% url 'shop:product_detail' related.slug %}" class="block">{% if related.image %}<img src="{{ related.image.url }}" alt="{{ related.title }}" class="h-56 w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">{% else %}<div class="h-56 bg-white/5"></div>{% endif %}</a><div class="p-5"><h3 class="font-semibold text-white"><a href="{% url 'shop:product_detail' related.slug %}" class="hover:text-accent">{{ related.title }}</a></h3>{% if related.review_count %}<p class="mt-2 text-xs text-gold">★★★★★ <span class="text-slate-400">{{ related.review_average|floatformat:1 }}</span></p>{% endif %}<p class="mt-3 font-semibold text-accent">A partir de {{ related.price }} $</p></div></article>{% endfor %}</div></section>{% endif %}
 {% endblock %}
+{% block body_scripts %}<script>
+const stage=document.getElementById('product-stage');
+document.querySelectorAll('.gallery-thumb').forEach((thumb)=>thumb.addEventListener('click',()=>{document.querySelectorAll('.gallery-thumb').forEach((item)=>item.setAttribute('aria-current','false'));thumb.setAttribute('aria-current','true');const {kind,src,poster,alt}=thumb.dataset;const media=document.createElement(kind==='video'?'video':'img');if(kind==='video'){media.controls=true;media.playsInline=true;media.preload='metadata';if(poster) media.poster=poster;const source=document.createElement('source');source.src=src;media.append(source);}else{media.src=src;media.alt=alt;media.loading='eager';}stage.replaceChildren(media);}));
+</script>{% endblock %}

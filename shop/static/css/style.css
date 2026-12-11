@@ -31,7 +31,11 @@ input,textarea,select { border-color:rgba(130,86,65,.25)!important; }
 .site-header { background:rgba(239,233,228,.9)!important; border-color:rgba(130,86,65,.18)!important; }
 .site-header a { color:var(--ink)!important; }
 .brand-lockup { color:var(--brown)!important; min-width:max-content; }
-.brand-logo { height:5.5rem; width:auto; }
+.brand-logo { display:block; height:7.25rem; width:auto; }
+.nav-link { color:var(--ink)!important; font-size:.76rem; letter-spacing:.2em; padding:.75rem 0; position:relative; text-transform:uppercase; transition:color .25s ease; }
+.nav-link::after { background:var(--brown); border-radius:99px; bottom:.35rem; content:""; height:2px; left:0; position:absolute; transform:scaleX(0); transform-origin:left; transition:transform .25s ease; width:100%; }
+.nav-link:hover,.nav-link.is-active { color:var(--brown)!important; }
+.nav-link:hover::after,.nav-link.is-active::after { transform:scaleX(1); }
 .brand-mark { align-items:center; background:var(--brown); border-radius:50%; color:var(--cream); display:inline-flex; font-family:"Cormorant Garamond",serif; font-size:2.25rem; font-weight:700; height:3.25rem; justify-content:center; line-height:1; width:3.25rem; }
 .brand-name { color:var(--brown); font-family:"Agada","Cormorant Garamond",serif; font-size:1.8rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 .brand-subtitle { color:var(--muted); font-size:.56rem; font-weight:700; letter-spacing:.17em; margin-top:.1rem; text-transform:uppercase; }
@@ -43,6 +47,11 @@ input,textarea,select { border-color:rgba(130,86,65,.25)!important; }
 .brand-hero { background:linear-gradient(110deg,rgba(37,27,23,.82),rgba(37,27,23,.38)),url('../img/hero.jpg') center/cover; }
 .brand-hero::after { background:linear-gradient(90deg,rgba(130,86,65,.35),transparent 55%); content:""; inset:0; pointer-events:none; position:absolute; }
 .brand-hero > * { position:relative; z-index:1; }
+.legacy-hero-copy { display:none; }
+.language-picker select { appearance:none; background:rgba(255,255,255,.62); border:1px solid rgba(130,86,65,.25); border-radius:999px; color:var(--ink); cursor:pointer; font-size:.75rem; font-weight:700; letter-spacing:.1em; min-width:3.8rem; padding:.65rem 1.6rem .65rem .85rem; text-transform:uppercase; }
+.language-picker select:focus { outline:2px solid var(--brown); outline-offset:2px; }
+html[dir="rtl"] body { font-family:Tahoma,Arial,sans-serif!important; }
+html[dir="rtl"] .site-header .mx-auto, html[dir="rtl"] .site-footer .mx-auto { direction:rtl; }
 .brand-hero .text-white,.brand-hero .text-slate-200 { color:#fff!important; }
 .brand-hero .text-accent { color:#f5d8c5!important; }
 .brand-note { border-left:3px solid var(--gold); }
@@ -54,4 +63,13 @@ button:hover,a.button-link:hover { transform:translateY(-2px); }
 .faq-item[open] summary { color:var(--brown); }
 .faq-item[open] summary span { transform:rotate(45deg); }
 .faq-answer { border-top:1px solid rgba(130,86,65,.14); color:#4d3a32; line-height:1.75; padding:0 1.5rem 1.4rem; }
-@media (max-width:767px) { .brand-logo { height:4.25rem; } .brand-name { font-size:1.45rem; } .brand-mark { height:2.7rem; width:2.7rem; font-size:1.85rem; } }
+.motion-reveal { animation:kinoush-rise .65s cubic-bezier(.2,.75,.25,1) both; }
+.motion-reveal:nth-child(2) { animation-delay:.08s; }
+.motion-reveal:nth-child(3) { animation-delay:.16s; }
+.product-card { transition:transform .35s ease,box-shadow .35s ease,border-color .35s ease; }
+.product-card:hover { box-shadow:0 25px 50px rgba(130,86,65,.2)!important; transform:translateY(-7px); }
+.cta-button { box-shadow:0 11px 24px rgba(130,86,65,.24); transition:transform .25s ease,box-shadow .25s ease,background-color .25s ease; }
+.cta-button:hover { box-shadow:0 17px 30px rgba(87,3,1,.26); transform:translateY(-3px); }
+@keyframes kinoush-rise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+@media (max-width:767px) { .brand-logo { height:5.8rem; } .brand-name { font-size:1.45rem; } .brand-mark { height:2.7rem; width:2.7rem; font-size:1.85rem; } }
