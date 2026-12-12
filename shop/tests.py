@@ -351,6 +351,14 @@ class AdminTwoFactorTests(TestCase):
     CONTACT_EMAIL="contact@example.com",
 )
 class ContactTests(TestCase):
+    def test_contact_form_uses_dedicated_readable_controls(self):
+        response = self.client.get(reverse("shop:contact"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="contact-field"', count=3)
+        self.assertContains(response, 'class="contact-field contact-message"')
+        self.assertContains(response, 'id="message-count"')
+        self.assertContains(response, 'class="contact-submit"')
+
     def test_contact_sends_valid_message(self):
         response = self.client.post(reverse("shop:contact"), {
             "first_name": "Awa",
